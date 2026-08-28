@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VMusic Login Page Preview</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vmusic-bg: #030406;
+      --vmusic-surface-dark: #0a0c10;
+      --vmusic-glass-bg: rgba(18, 18, 28, 0.72);
+      --vmusic-glass-form: rgba(12, 13, 20, 0.65);
+      --vmusic-glass-border: rgba(255, 255, 255, 0.12);
+      --vmusic-glass-border-focus: rgba(0, 210, 255, 0.6);
+      
+      --vmusic-accent-purple: #a855f7;
+      --vmusic-accent-cyan: #00d2ff;
+      --vmusic-accent-pink: #ec4899;
+      --vmusic-accent-emerald: #6ee7b7;
+      --vmusic-glow-purple: rgba(168, 85, 247, 0.35);
+      --vmusic-glow-cyan: rgba(0, 210, 255, 0.25);
+      
+      --vmusic-text-primary: #ffffff;
+      --vmusic-text-secondary: #a0b0c0;
+      --vmusic-text-muted: #506075;
+      --vmusic-font-family-display: 'Syne', sans-serif;
+      --vmusic-font-family-body: 'DM Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--vmusic-font-family-body);
+      background-color: var(--vmusic-bg);
+      color: var(--vmusic-text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 210, 255, 0.2) 0%, transparent 45%);
+    }
+
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5000;
+      padding: 20px;
+    }
+
+    .auth-container {
+      display: flex;
+      background: var(--vmusic-glass-bg);
+      backdrop-filter: blur(35px);
+      -webkit-backdrop-filter: blur(35px);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 
+        0 40px 120px rgba(0, 0, 0, 0.85), 
+        0 0 50px rgba(168, 85, 247, 0.2), 
+        inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--vmusic-glass-border);
+      width: 960px;
+      max-width: 95vw;
+      height: 650px;
+      max-height: 92vh;
+      animation: modalPopIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalPopIn {
+      from { transform: scale(0.92) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Left Pane Visualizer */
+    .auth-visual {
+      flex: 1.25;
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.25) 0%, rgba(18, 18, 30, 0.7) 50%, rgba(6, 8, 14, 0.95) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 40px;
+    }
+
+    .auth-visual::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0, 210, 255, 0.12) 0%, transparent 65%);
+      animation: pulseGlow 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.85) rotate(0deg); opacity: 0.5; }
+      100% { transform: scale(1.2) rotate(45deg); opacity: 1; }
+    }
+
+    .turntable-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+      transition: transform 0.4s ease;
+    }
+
+    .turntable-wrap:hover {
+      transform: scale(1.04);
+    }
+
+    .platter svg {
+      animation: vinylSpin 12s linear infinite;
+    }
+
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-center-badge {
+      position: absolute;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+      pointer-events: none;
+      font-family: var(--vmusic-font-family-display);
+    }
+
+    .music-waves {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      margin-top: 24px;
+    }
+
+    .wave-bar {
+      width: 4px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--vmusic-accent-cyan), var(--vmusic-accent-purple));
+      animation: equalizerBounce 1.2s ease-in-out infinite alternate;
+      box-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+    }
+
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; background: linear-gradient(180deg, #93c5fd, #3b82f6); }
+    .wave-bar:nth-child(3) { animation-delay: 0.5s; background: linear-gradient(180deg, #f0abfc, var(--vmusic-accent-pink)); }
+    .wave-bar:nth-child(4) { animation-delay: 0.1s; background: linear-gradient(180deg, var(--vmusic-accent-emerald), #10b981); }
+    .wave-bar:nth-child(5) { animation-delay: 0.4s; background: linear-gradient(180deg, #fde047, #eab308); }
+    .wave-bar:nth-child(6) { animation-delay: 0.3s; background: linear-gradient(180deg, var(--vmusic-accent-cyan), var(--vmusic-accent-purple)); }
+    .wave-bar:nth-child(7) { animation-delay: 0.6s; background: linear-gradient(180deg, #93c5fd, #3b82f6); }
+
+    @keyframes equalizerBounce {
+      0% { height: 6px; opacity: 0.5; }
+      100% { height: 32px; opacity: 1; filter: brightness(1.3); }
+    }
+
+    .hero-text-group {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .sparkle-text {
+      font-family: var(--vmusic-font-family-display);
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, var(--vmusic-accent-cyan) 50%, var(--vmusic-accent-purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 16px 0 6px;
+    }
+
+    .hero-text-group p {
+      color: var(--vmusic-text-secondary);
+      font-size: 13px;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    /* Floating Music Notes */
+    .floating-note {
+      position: absolute;
+      color: var(--vmusic-accent-cyan);
+      opacity: 0.3;
+      font-size: 22px;
+      pointer-events: none;
+      animation: floatNote 9s ease-in-out infinite;
+      filter: drop-shadow(0 0 10px var(--vmusic-accent-cyan));
+    }
+    .note-1 { top: 15%; left: 14%; animation-delay: 0s; }
+    .note-2 { top: 28%; right: 16%; animation-delay: 2.5s; font-size: 18px; color: var(--vmusic-accent-purple); }
+    .note-3 { bottom: 22%; left: 18%; animation-delay: 4.5s; font-size: 20px; color: var(--vmusic-accent-pink); }
+
+    @keyframes floatNote {
+      0%, 100% { transform: translateY(0) rotate(-10deg) scale(0.9); }
+      50% { transform: translateY(-22px) rotate(15deg) scale(1.1); opacity: 0.6; }
+    }
+
+    /* Download section */
+    .auth-download-section {
+      margin-top: 20px;
+      z-index: 2;
+    }
+
+    .auth-download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .auth-download-btn:hover {
+      background: rgba(0, 210, 255, 0.15);
+      border-color: var(--vmusic-accent-cyan);
+      box-shadow: 0 0 15px var(--vmusic-glow-cyan);
+      transform: translateY(-2px);
+    }
+
+    /* Right Pane Auth Control Panel */
+    .auth-form-side {
+      width: 440px;
+      padding: 40px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--vmusic-glass-form);
+      z-index: 2;
+      overflow-y: auto;
+    }
+
+    /* Mode Switcher Tabs */
+    .auth-mode-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--vmusic-text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(0, 210, 255, 0.25));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .auth-title {
+      font-family: var(--vmusic-font-family-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 0 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .auth-subtitle {
+      color: var(--vmusic-text-secondary);
+      font-size: 13px;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    /* Input Fields */
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--vmusic-text-secondary);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .forgot-pass-link {
+      font-size: 12px;
+      color: var(--vmusic-accent-cyan);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .forgot-pass-link:hover {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+
+    .input-field-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--vmusic-text-muted);
+      font-size: 14px;
+      transition: color 0.3s ease;
+      pointer-events: none;
+    }
+
+    .auth-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--vmusic-glass-border);
+      padding: 13px 42px 13px 44px;
+      border-radius: 14px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+      font-family: var(--vmusic-font-family-body);
+    }
+
+    .auth-input:focus {
+      border-color: var(--vmusic-accent-cyan);
+      background: rgba(0, 210, 255, 0.06);
+      box-shadow: 0 0 20px var(--vmusic-glow-cyan), inset 0 1px 2px rgba(0,0,0,0.2);
+      transform: translateY(-1px);
+    }
+
+    .auth-input:focus + .input-icon,
+    .input-field-wrapper:focus-within .input-icon {
+      color: var(--vmusic-accent-cyan);
+    }
+
+    .pass-toggle-btn {
+      position: absolute;
+      right: 14px;
+      background: none;
+      border: none;
+      color: var(--vmusic-text-muted);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 13px;
+      transition: color 0.2s ease;
+    }
+    .pass-toggle-btn:hover {
+      color: #ffffff;
+    }
+
+    /* Custom Checkbox */
+    .form-options-row {
+      margin: 12px 0 18px;
+    }
+
+    .custom-checkbox-container {
+      display: flex;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      color: var(--vmusic-text-secondary);
+    }
+
+    .custom-checkbox-container input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .checkmark {
+      width: 18px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--vmusic-glass-border);
+      border-radius: 6px;
+      margin-right: 10px;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .custom-checkbox-container input:checked ~ .checkmark {
+      background: linear-gradient(135deg, var(--vmusic-accent-cyan), var(--vmusic-accent-purple));
+      border-color: transparent;
+      box-shadow: 0 0 10px var(--vmusic-glow-purple);
+    }
+
+    .checkmark::after {
+      content: "";
+      position: absolute;
+      display: none;
+      left: 6px;
+      top: 2px;
+      width: 4px;
+      height: 9px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .custom-checkbox-container input:checked ~ .checkmark::after {
+      display: block;
+    }
+
+    /* Primary Button */
+    .auth-login-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--vmusic-accent-purple) 0%, #7c3aed 50%, var(--vmusic-accent-cyan) 100%);
+      background-size: 200% auto;
+      color: #ffffff;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 25px var(--vmusic-glow-purple), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-login-btn:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px var(--vmusic-glow-purple), 0 0 25px var(--vmusic-glow-cyan);
+    }
+
+    /* Divider & Social Sign-In */
+    .auth-divider {
+      margin: 20px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-divider span {
+      padding: 0 12px;
+      color: var(--vmusic-text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+
+    .provider-auth-grid {
+      display: flex;
+      gap: 12px;
+    }
+
+    .provider-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid var(--vmusic-glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .google-btn:hover {
+      background: rgba(255, 255, 255, 0.95);
+      color: #111111;
+      border-color: #ffffff;
+      box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+      transform: translateY(-1.5px);
+    }
+
+    .phone-btn:hover {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--vmusic-accent-emerald);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.25);
+      transform: translateY(-1.5px);
+    }
+
+    .secondary-auth-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .guest-mode-link, .api-key-link {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--vmusic-text-secondary);
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .guest-mode-link:hover, .api-key-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .auth-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--vmusic-text-muted);
+    }
+    .auth-footer a {
+      color: var(--vmusic-accent-cyan);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="auth-screen" role="dialog" aria-labelledby="auth-modal-title" aria-modal="true">
+  <div class="auth-container">
+    
+    <!-- LEFT: Music Visualizer Hero -->
+    <div class="auth-visual">
+      <i class="fas fa-music floating-note note-1" aria-hidden="true"></i>
+      <i class="fas fa-headphones floating-note note-2" aria-hidden="true"></i>
+      <i class="fas fa-compact-disc floating-note note-3" aria-hidden="true"></i>
+
+      <!-- Rotating Vinyl Platter -->
+      <div class="turntable-wrap">
+        <div class="platter">
+          <svg width="220" height="220" viewBox="0 0 280 280">
+            <defs>
+              <radialGradient id="vinylGrad" cx="42%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#2e2e2e"/>
+                <stop offset="100%" stop-color="#080808"/>
+              </radialGradient>
+              <radialGradient id="labelGrad" cx="50%" cy="40%" r="50%">
+                <stop offset="0%" stop-color="#00d2ff"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </radialGradient>
+            </defs>
+            <circle cx="140" cy="140" r="140" fill="url(#vinylGrad)"/>
+            <circle cx="140" cy="140" r="130" fill="none" stroke="#222" stroke-width="1"/>
+            <circle cx="140" cy="140" r="110" fill="none" stroke="#1c1c1c" stroke-width="1"/>
+            <circle cx="140" cy="140" r="90" fill="none" stroke="#222" stroke-width="1"/>
+            <circle cx="140" cy="140" r="65" fill="url(#labelGrad)"/>
+            <circle cx="140" cy="140" r="6" fill="#050505"/>
+          </svg>
+        </div>
+        <div class="vinyl-center-badge">VIRAL</div>
+      </div>
+
+      <!-- Audio Waves Equalizer -->
+      <div class="music-waves" aria-hidden="true">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+
+      <div class="hero-text-group">
+        <h2 class="sparkle-text">vmusicbyvd</h2>
+        <p>Feel the Sound, Experience the Vibe 🎧</p>
+      </div>
+
+      <!-- App Download Section -->
+      <div class="auth-download-section">
+        <a href="#" class="auth-download-btn">
+          <i class="fas fa-download"></i>
+          <span>Download Android App</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- RIGHT: Auth Form Control Side -->
+    <div class="auth-form-side">
+      <!-- Mode Switcher Tabs -->
+      <div class="auth-mode-tabs" role="tablist">
+        <button class="tab-btn active" id="tab-signin" role="tab" aria-selected="true" onclick="switchAuthTab('signin')">Sign In</button>
+        <button class="tab-btn" id="tab-signup" role="tab" aria-selected="false" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
+
+      <div class="auth-header">
+        <h1 class="auth-title" id="auth-modal-title">Welcome Back</h1>
+        <p class="auth-subtitle" id="auth-modal-subtitle">Sign in to sync your playlists and listening history.</p>
+      </div>
+
+      <!-- Interactive Form -->
+      <form id="auth-form" onsubmit="event.preventDefault(); alert('Sign in action triggered!');">
+        
+        <!-- Name Input (Sign Up view only) -->
+        <div class="input-group signup-only-field" style="display: none;">
+          <label for="auth-name">Full Name</label>
+          <div class="input-field-wrapper">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" id="auth-name" class="auth-input" placeholder="e.g. Alex Mercer" autocomplete="name">
+          </div>
+        </div>
+
+        <!-- Email / Username Input -->
+        <div class="input-group">
+          <label for="auth-user">Email or Username</label>
+          <div class="input-field-wrapper">
+            <i class="fas fa-envelope input-icon"></i>
+            <input type="text" id="auth-user" class="auth-input" placeholder="name@domain.com" required autocomplete="username">
+          </div>
+        </div>
+
+        <!-- Password Input -->
+        <div class="input-group">
+          <div class="label-row">
+            <label for="auth-pass">Password</label>
+            <a href="#" class="forgot-pass-link" onclick="event.preventDefault(); alert('Forgot password trigger');">Forgot?</a>
+          </div>
+          <div class="input-field-wrapper">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="auth-pass" class="auth-input" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="pass-toggle-btn" aria-label="Toggle password visibility" onclick="togglePasswordVisibility('auth-pass', this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Checkbox Row -->
+        <div class="form-options-row">
+          <label class="custom-checkbox-container">
+            <input type="checkbox" id="remember-me" checked>
+            <span class="checkmark"></span>
+            <span class="checkbox-label">Keep me logged in</span>
+          </label>
+        </div>
+
+        <!-- Primary CTA -->
+        <button type="submit" class="auth-login-btn" id="main-submit-btn">
+          <i class="fas fa-play"></i> <span id="submit-btn-text">Sign In</span>
+        </button>
+      </form>
+
+      <!-- Social / OAuth Options -->
+      <div class="auth-divider">
+        <span>OR CONTINUE WITH</span>
+      </div>
+
+      <div class="provider-auth-grid">
+        <button type="button" class="provider-btn google-btn" onclick="alert('Google Auth Triggered')">
+          <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.29v3.15C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.29C.47 8.21 0 10.05 0 12s.47 3.79 1.29 5.42l3.99-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.58l3.99 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+          <span>Google</span>
+        </button>
+
+        <button type="button" class="provider-btn phone-btn" onclick="alert('Phone OTP Triggered')">
+          <i class="fas fa-mobile-alt"></i>
+          <span>Mobile OTP</span>
+        </button>
+      </div>
+
+      <div class="secondary-auth-row">
+        <button type="button" class="guest-mode-link" onclick="alert('Guest Mode Triggered')">
+          <i class="fas fa-headphones-alt"></i> Continue as Guest
+        </button>
+        <button type="button" class="api-key-link" onclick="alert('Developer API Key Triggered')">
+          <i class="fas fa-key"></i> API Key
+        </button>
+      </div>
+
+      <footer class="auth-footer">
+        By joining VMusic, you agree to our <a href="#">Terms of Service</a> &amp; <a href="#">Privacy Policy</a>.
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchAuthTab(mode) {
+    const isSignIn = mode === 'signin';
+    document.getElementById('tab-signin').classList.toggle('active', isSignIn);
+    document.getElementById('tab-signup').classList.toggle('active', !isSignIn);
+    
+    document.querySelectorAll('.signup-only-field').forEach(el => {
+      el.style.display = isSignIn ? 'none' : 'block';
+    });
+
+    document.getElementById('auth-modal-title').textContent = isSignIn ? 'Welcome Back' : 'Join VMusic';
+    document.getElementById('auth-modal-subtitle').textContent = isSignIn 
+      ? 'Sign in to sync your playlists and listening history.' 
+      : 'Create your account to unlock personalized recommendations & offline downloads.';
+    
+    document.getElementById('submit-btn-text').textContent = isSignIn ? 'Sign In' : 'Create Account';
+  }
+
+  function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.className = 'fas fa-eye-slash';
+    } else {
+      input.type = 'password';
+      icon.className = 'fas fa-eye';
+    }
+  }
+</script>
+</body>
+</html>

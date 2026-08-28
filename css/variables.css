@@ -1,0 +1,14 @@
+:root {
+  --bg: #030406;
+  --surface: #0a0c10;
+  --surface2: #121620;
+  --surface3: #1a2233;
+  --accent: #00d2ff;
+  --accent2: #3a7bd5;
+  --text: #ffffff;
+  --text2: #a0b0c0;
+  --text3: #506075;
+  --sidebar: 240px;
+  --player-h: 88px;
+  --radius: 16px;
+}

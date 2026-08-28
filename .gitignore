@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables and private credentials
+.env
+.env.*
+.env.local
+google-services.json
+firebase-debug.log
+.firebase/
+
+# Build & Dist files
+dist/
+dist_build/
+build/
+.vercel/
+
+# Binaries & large media files
+*.exe
+*.apk
+*.zip
+*.mp4
+*.m4a
+*.mp3
+
+# Non-frontend folders and temporary projects
+VMusic-Android/
+claude_code_docs/
+sc proj/
+lyrics imp/
+game/
+ideajuice/
+.agents/
+
+# Python video scripts & assets
+build_multi_scene_anime.py
+build_video.py
+tirupati_balaji_*
+
+# OS metadata
+.DS_Store
+Thumbs.db

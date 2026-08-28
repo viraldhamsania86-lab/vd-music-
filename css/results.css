@@ -1,0 +1,101 @@
+.results-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr 100px 40px;
+  gap: 16px;
+  padding: 8px 16px;
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.row:hover { background: rgba(255,255,255,0.05); }
+
+.row.active { color: var(--accent); }
+
+.row-num { color: var(--text3); font-size: 14px; }
+
+.row-main { display: flex; align-items: center; gap: 12px; overflow: hidden; min-width: 0; }
+
+.row-img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; }
+
+.row-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.row-artist, .row-duration { color: var(--text2); font-size: 14px; }
+
+/* Home Grid */
+.hero-greeting { font-size: 32px; font-weight: 800; margin-bottom: 24px; }
+
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 24px;
+}
+
+.genre-card {
+  background: var(--surface2);
+  padding: 24px;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: 0.3s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.genre-card:hover {
+  background: var(--surface3);
+  transform: translateY(-4px);
+}
+
+.genre-emoji { font-size: 48px; }
+
+.genre-name { font-weight: 700; font-size: 18px; }
+
+.play-overlay {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.genre-card:hover .play-overlay { opacity: 1; }
+
+/* ── Verified Original Track Badge ── */
+.original-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-left: 8px;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+}
+
+.original-badge i {
+  color: #10b981;
+  font-size: 10px;
+}
+

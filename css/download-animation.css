@@ -1,0 +1,508 @@
+/* ═══════════════════════════════════════════════════════
+   CYBER GLITCH — Download Animation Overlay
+   ═══════════════════════════════════════════════════════ */
+
+.download-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #030308;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  overflow: hidden;
+}
+
+.download-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── CRT Scanlines ── */
+.download-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 200, 0.015) 0px,
+    rgba(0, 255, 200, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 10;
+  animation: dl-scanline-scroll 8s linear infinite;
+}
+
+/* ── Horizontal scan bar ── */
+.download-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 200, 0.12), transparent);
+  z-index: 11;
+  animation: dl-scan-bar 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes dl-scanline-scroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(6px); }
+}
+
+@keyframes dl-scan-bar {
+  0% { top: -4px; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* ── Grid background ── */
+.dl-cyber-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 255, 200, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 200, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: dl-grid-pulse 4s ease-in-out infinite;
+}
+
+@keyframes dl-grid-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* ── Glow ring — cyber hex ── */
+.dl-glow-ring {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(0, 255, 200, 0.08) 0%,
+    rgba(0, 255, 200, 0.03) 40%,
+    transparent 70%
+  );
+  animation: dl-glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes dl-glow-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.5); opacity: 1; }
+}
+
+/* ── Arrow container ── */
+.dl-arrow-wrap {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+  z-index: 5;
+}
+
+/* ── Hexagonal circle ── */
+.dl-circle {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0a0a1a 0%, #0d1117 100%);
+  border: 2px solid rgba(0, 255, 200, 0.4);
+  box-shadow:
+    0 0 30px rgba(0, 255, 200, 0.2),
+    0 0 60px rgba(0, 255, 200, 0.08),
+    inset 0 0 30px rgba(0, 255, 200, 0.05);
+  animation: dl-circle-glitch 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+             dl-circle-flicker 4s ease-in-out infinite 0.5s;
+}
+
+@keyframes dl-circle-glitch {
+  0% { transform: scale(0) rotate(45deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(-5deg); }
+  80% { transform: scale(0.95) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes dl-circle-flicker {
+  0%, 92%, 94%, 96%, 100% { opacity: 1; border-color: rgba(0, 255, 200, 0.4); }
+  93% { opacity: 0.7; border-color: rgba(255, 0, 100, 0.6); }
+  95% { opacity: 0.85; border-color: rgba(0, 200, 255, 0.5); }
+}
+
+/* ── SVG Arrow ── */
+.dl-arrow-icon {
+  position: relative;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  fill: none;
+  stroke: #00ffc8;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px rgba(0, 255, 200, 0.6))
+          drop-shadow(0 0 20px rgba(0, 255, 200, 0.3));
+  animation: dl-arrow-cyber-bounce 1.2s ease-in-out infinite,
+             dl-arrow-glitch 6s step-end infinite;
+}
+
+@keyframes dl-arrow-cyber-bounce {
+  0%, 100% { transform: translateY(-8px); }
+  50% { transform: translateY(8px); }
+}
+
+@keyframes dl-arrow-glitch {
+  0%, 89%, 91%, 93%, 95%, 100% {
+    filter: drop-shadow(0 0 8px rgba(0, 255, 200, 0.6))
+            drop-shadow(0 0 20px rgba(0, 255, 200, 0.3));
+    transform: translateY(-8px);
+  }
+  90% {
+    filter: drop-shadow(0 0 12px rgba(255, 0, 100, 0.8))
+            drop-shadow(-3px 0 0 rgba(0, 255, 255, 0.5));
+    transform: translateY(-8px) translateX(3px) skewX(-5deg);
+  }
+  92% {
+    filter: drop-shadow(0 0 12px rgba(0, 200, 255, 0.8))
+            drop-shadow(3px 0 0 rgba(255, 0, 100, 0.5));
+    transform: translateY(-8px) translateX(-2px) skewX(3deg);
+  }
+  94% {
+    filter: drop-shadow(0 0 15px rgba(0, 255, 200, 0.9));
+    transform: translateY(-8px) translateX(1px);
+  }
+}
+
+/* ── Progress ring ── */
+.dl-progress-ring {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  transform: rotate(-90deg);
+}
+
+.dl-progress-ring circle {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.dl-progress-ring .ring-bg {
+  stroke: rgba(0, 255, 200, 0.06);
+}
+
+.dl-progress-ring .ring-fill {
+  stroke: #00ffc8;
+  stroke-dasharray: 440;
+  stroke-dashoffset: 440;
+  animation: dl-ring-fill 2.8s ease-in-out forwards;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 200, 0.5));
+}
+
+@keyframes dl-ring-fill {
+  0% { stroke-dashoffset: 440; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* ── Glitch Song Name ── */
+.dl-song-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #00ffc8;
+  text-align: center;
+  max-width: 420px;
+  padding: 0 20px;
+  opacity: 0;
+  z-index: 5;
+  transform: translateY(16px);
+  animation: dl-text-in 0.5s 0.3s ease forwards;
+  text-shadow:
+    0 0 10px rgba(0, 255, 200, 0.5),
+    0 0 40px rgba(0, 255, 200, 0.15);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  position: relative;
+}
+
+/* Glitch pseudo-layers on song name */
+.dl-song-name::before,
+.dl-song-name::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.dl-song-name::before {
+  color: #ff0064;
+  animation: dl-glitch-top 3s step-end infinite 1s;
+  clip-path: inset(0 0 60% 0);
+  transform: translateX(-3px);
+}
+
+.dl-song-name::after {
+  color: #00c8ff;
+  animation: dl-glitch-bottom 3s step-end infinite 1.5s;
+  clip-path: inset(60% 0 0 0);
+  transform: translateX(3px);
+}
+
+@keyframes dl-glitch-top {
+  0%, 85%, 88%, 100% { opacity: 0; transform: translateX(0); }
+  86% { opacity: 0.8; transform: translateX(-4px); }
+  87% { opacity: 0.8; transform: translateX(4px); }
+}
+
+@keyframes dl-glitch-bottom {
+  0%, 90%, 93%, 100% { opacity: 0; transform: translateX(0); }
+  91% { opacity: 0.8; transform: translateX(3px); }
+  92% { opacity: 0.8; transform: translateX(-3px); }
+}
+
+/* ── Status text ── */
+.dl-status-text {
+  font-family: 'DM Sans', monospace;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(0, 255, 200, 0.5);
+  margin-top: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0;
+  z-index: 5;
+  animation: dl-text-in 0.5s 0.5s ease forwards;
+}
+
+@keyframes dl-text-in {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   CYBER CONFETTI / DATA PARTICLES
+   ═══════════════════════════════════════════════════════ */
+
+.dl-confetti-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Data particles — falling glitch fragments */
+.dl-confetti {
+  position: absolute;
+  opacity: 0;
+  animation: dl-confetti-fall linear forwards;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.dl-confetti.data-bit {
+  color: #00ffc8;
+  text-shadow: 0 0 6px rgba(0, 255, 200, 0.6);
+}
+
+.dl-confetti.glitch-block {
+  border-radius: 1px;
+  box-shadow: 0 0 4px currentColor;
+}
+
+.dl-confetti.cyber-line {
+  width: 2px;
+  border-radius: 1px;
+  box-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
+}
+
+@keyframes dl-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(-20px) rotate(0deg) scaleY(1);
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(100vh + 40px)) rotate(360deg) scaleY(0.5);
+  }
+}
+
+/* ── Sparkle burst (cyber sparks) ── */
+.dl-sparkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
+  animation: dl-sparkle-burst 0.8s ease-out forwards;
+}
+
+@keyframes dl-sparkle-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: var(--sparkle-translate) scale(0); }
+}
+
+/* ── Ripple — digital wave ── */
+.dl-ripple {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 255, 200, 0.3);
+  box-shadow: 0 0 10px rgba(0, 255, 200, 0.1);
+  animation: dl-ripple-expand 1.4s ease-out forwards;
+}
+
+@keyframes dl-ripple-expand {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(5); opacity: 0; }
+}
+
+/* ── Corner brackets (HUD-style) ── */
+.dl-hud-corner {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  z-index: 6;
+  opacity: 0;
+  animation: dl-hud-in 0.3s ease forwards;
+}
+
+.dl-hud-corner::before,
+.dl-hud-corner::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 255, 200, 0.5);
+}
+
+.dl-hud-corner.tl { top: 20%; left: 15%; }
+.dl-hud-corner.tr { top: 20%; right: 15%; transform: scaleX(-1); }
+.dl-hud-corner.bl { bottom: 20%; left: 15%; transform: scaleY(-1); }
+.dl-hud-corner.br { bottom: 20%; right: 15%; transform: scale(-1); }
+
+.dl-hud-corner::before { width: 20px; height: 2px; top: 0; left: 0; }
+.dl-hud-corner::after { width: 2px; height: 20px; top: 0; left: 0; }
+
+.dl-hud-corner.tl { animation-delay: 0.1s; }
+.dl-hud-corner.tr { animation-delay: 0.2s; }
+.dl-hud-corner.bl { animation-delay: 0.3s; }
+.dl-hud-corner.br { animation-delay: 0.4s; }
+
+@keyframes dl-hud-in {
+  0% { opacity: 0; transform: scale(1.5); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Override for .tr and .br which already have transforms */
+.dl-hud-corner.tr { animation: dl-hud-in-tr 0.3s 0.2s ease forwards; }
+.dl-hud-corner.bl { animation: dl-hud-in-bl 0.3s 0.3s ease forwards; }
+.dl-hud-corner.br { animation: dl-hud-in-br 0.3s 0.4s ease forwards; }
+
+@keyframes dl-hud-in-tr {
+  0% { opacity: 0; } 100% { opacity: 1; transform: scaleX(-1); }
+}
+@keyframes dl-hud-in-bl {
+  0% { opacity: 0; } 100% { opacity: 1; transform: scaleY(-1); }
+}
+@keyframes dl-hud-in-br {
+  0% { opacity: 0; } 100% { opacity: 1; transform: scale(-1); }
+}
+
+/* ── Random floating hex data ── */
+.dl-hex-data {
+  position: absolute;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: rgba(0, 255, 200, 0.12);
+  letter-spacing: 2px;
+  white-space: nowrap;
+  z-index: 1;
+  animation: dl-hex-float 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes dl-hex-float {
+  0% { transform: translateX(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(calc(100vw + 100%)); opacity: 0; }
+}
+
+/* ── Dismiss hint ── */
+.dl-dismiss {
+  position: absolute;
+  bottom: 36px;
+  font-family: 'DM Sans', monospace;
+  font-size: 11px;
+  color: rgba(0, 255, 200, 0.25);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0;
+  z-index: 10;
+  animation: dl-text-in 0.5s 2s ease forwards;
+  cursor: pointer;
+  padding: 8px 24px;
+  border: 1px solid rgba(0, 255, 200, 0.1);
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+.dl-dismiss:hover {
+  background: rgba(0, 255, 200, 0.05);
+  border-color: rgba(0, 255, 200, 0.3);
+  color: rgba(0, 255, 200, 0.6);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SUCCESS STATE
+   ═══════════════════════════════════════════════════════ */
+
+.download-overlay.success .dl-circle {
+  border-color: rgba(0, 255, 100, 0.6);
+  box-shadow:
+    0 0 40px rgba(0, 255, 100, 0.3),
+    0 0 80px rgba(0, 255, 100, 0.1),
+    inset 0 0 30px rgba(0, 255, 100, 0.05);
+}
+
+.download-overlay.success .dl-arrow-icon {
+  animation: none;
+  stroke: #00ff64;
+  filter: drop-shadow(0 0 10px rgba(0, 255, 100, 0.7))
+          drop-shadow(0 0 30px rgba(0, 255, 100, 0.3));
+}
+
+.download-overlay.success .ring-fill {
+  stroke: #00ff64;
+  filter: drop-shadow(0 0 8px rgba(0, 255, 100, 0.5));
+}
+
+.download-overlay.success .dl-song-name {
+  color: #00ff64;
+  text-shadow: 0 0 10px rgba(0, 255, 100, 0.5),
+               0 0 40px rgba(0, 255, 100, 0.15);
+}
+
+.download-overlay.success .dl-status-text {
+  color: rgba(0, 255, 100, 0.6);
+}

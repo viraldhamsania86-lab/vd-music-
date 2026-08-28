@@ -1,0 +1,19 @@
+node_modules
+dist
+.git
+.vercel
+package-lock.json
+package.json
+electron-main.js
+auramusic_plan.md
+auramusic_walkthrough.md
+rotate.html
+AuraMusic.zip
+AuraMusic_Installer_Latest.exe
+*.mp4
+*.py
+*.md
+sc proj
+dist_build
+AuraMusic
+VMusic-Android

@@ -1,0 +1,42 @@
+{
+  "name": "vmusicbyvd",
+  "version": "3.4.0",
+  "description": "A premium music player by Viral",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "package-win": "electron-packager . vmusicbyvd --platform=win32 --arch=x64 --out=dist_build --overwrite --ignore=VMusic-Android --ignore=dist --ignore=dist_build --ignore=claude_code_docs --ignore=AuraMusic\\.zip --ignore=AuraMusic_Installer_Latest\\.exe --ignore=vmusic.*\\.apk --ignore=vmusicbyvd\\.exe",
+    "vmusic": "node vmusic.js"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.viral.vmusicbyvd",
+    "productName": "vmusicbyvd",
+    "files": [
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "index.html",
+      "electron-main.js",
+      "package.json",
+      "version.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": ["nsis", "portable"],
+      "verifyUpdateCodeSignature": false,
+      "icon": "assets/icon.jpg"
+    },
+    "nsis": {
+      "oneClick": true,
+      "allowToChangeInstallationDirectory": false
+    }
+  }
+}

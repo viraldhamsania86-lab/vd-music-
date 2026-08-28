@@ -1,0 +1,111 @@
+.logo {
+  padding: 32px 24px;
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.logo-aura { color: var(--accent); }
+.logo-music { color: var(--text); }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  color: var(--text2);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-item i, .nav-item svg {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-item:hover, .nav-item.active {
+  color: var(--text);
+  background: var(--surface2);
+}
+
+.nav-item:active {
+  color: var(--text);
+  background: var(--surface3);
+}
+
+.nav-item.active i, .nav-item.active svg {
+  color: var(--accent);
+}
+
+.divider {
+  height: 1px;
+  background: var(--surface2);
+  margin: 12px 24px;
+}
+
+.label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 12px 24px;
+  letter-spacing: 1px;
+}
+
+#playlist-sidebar {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-footer {
+  padding: 18px 24px;
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-top: 1px solid var(--surface2);
+  margin-top: auto;
+  background: linear-gradient(135deg, rgba(168,85,247,0.08), transparent);
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-footer span {
+  background: linear-gradient(90deg, var(--accent), #e879f9, var(--accent2), var(--accent));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: footer-shimmer 4s ease-in-out infinite;
+  font-weight: 600;
+  font-family: 'Syne', sans-serif;
+}
+
+.sidebar-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 200%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  animation: footer-line 3s linear infinite;
+}
+
+@keyframes footer-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes footer-line {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+

@@ -1,0 +1,131 @@
+/* Splash Screen Styling & Animations */
+
+#splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-dark);
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transition: opacity 0.5s ease-out;
+}
+
+#splash-video::-webkit-media-controls {
+  display: none !important;
+}
+
+.splash-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* The Car SVG Wrapper */
+.splash-car {
+  position: absolute;
+  bottom: 20px;
+  left: -200px; /* Start off-screen */
+  width: 150px;
+  height: auto;
+  animation: driveInAndOut 3s forwards cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* The Disk SVG */
+.splash-disk {
+  position: absolute;
+  /* Initial mount position on the car */
+  bottom: 30px;
+  left: -150px; 
+  width: 50px;
+  height: 50px;
+  transform-origin: center center;
+  animation: diskDismount 3s forwards cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* The VMusic Text */
+.splash-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  font-family: 'Syne', sans-serif;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent);
+  opacity: 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  animation: textPop 3s forwards cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Keyframes */
+
+/* Car drives in from left to center, pauses, then drives out to right */
+@keyframes driveInAndOut {
+  0% { left: -200px; }
+  30% { left: 50px; } /* Centerish */
+  50% { left: 50px; }
+  100% { left: 400px; } /* Drive off-screen right */
+}
+
+/* Disk rides on the car, then detaches at 30%, flies to center, spins and scales, then explodes/fades */
+@keyframes diskDismount {
+  0% {
+    left: -150px;
+    bottom: 30px;
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  30% {
+    /* Riding the car */
+    left: 100px;
+    bottom: 30px;
+    transform: scale(1) rotate(360deg);
+    opacity: 1;
+  }
+  50% {
+    /* Detach and move to center */
+    left: 125px; /* Center of container (300/2 - 25) */
+    bottom: 75px; /* Center of container (200/2 - 25) */
+    transform: scale(2) rotate(720deg);
+    opacity: 1;
+  }
+  65% {
+    /* Expand and fade to reveal text */
+    left: 125px;
+    bottom: 75px;
+    transform: scale(15) rotate(1080deg);
+    opacity: 0;
+  }
+  100% {
+    left: 125px;
+    bottom: 75px;
+    transform: scale(15) rotate(1080deg);
+    opacity: 0;
+  }
+}
+
+/* Text waits until disk expands, then scales up and fades in, then holds */
+@keyframes textPop {
+  0%, 55% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
