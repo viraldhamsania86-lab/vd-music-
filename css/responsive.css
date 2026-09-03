@@ -71,35 +71,103 @@
 
   /* ---- Topbar ---- */
   #topbar {
-    padding: 0 12px;
-    gap: 8px;
-    height: 48px;
+    padding: 0 8px;
+    gap: 6px;
+    height: 50px;
   }
 
   .history-btns {
     display: flex;
+    gap: 4px;
+    flex-shrink: 0;
   }
   .history-btns button:last-child {
     display: none;
+  }
+
+  .music-cord-back-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  .music-cord-back-btn .cord-label,
+  .music-cord-back-btn .cord-wave {
+    display: none !important;
+  }
+  .music-cord-back-btn .cord-plug {
+    width: 20px;
+    height: 20px;
+    background: transparent !important;
   }
 
   .search-bar {
     flex: 1;
     width: auto;
     min-width: 0;
-    padding: 6px 10px;
-    border-radius: 16px;
+    padding: 5px 8px;
+    border-radius: 20px;
     gap: 6px;
+    overflow: visible;
   }
 
-  .search-bar i {
-    font-size: 12px;
-    flex-shrink: 0;
+  .search-icon-left {
+    font-size: 13px;
+    padding: 0;
   }
 
   #search-input {
     font-size: 13px;
     min-width: 0;
+  }
+
+  #global-voice-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    font-size: 11px !important;
+    margin-right: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .search-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    font-size: 11px !important;
+    flex-shrink: 0;
+  }
+
+  .topbar-right-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .vibe-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center !important;
+  }
+
+  .vibe-country-code {
+    display: none !important;
+  }
+
+  .vibe-globe-icon {
+    font-size: 16px !important;
+  }
+
+  .vibe-radar-pulse {
+    top: 2px !important;
+    right: 2px !important;
+    width: 5px !important;
+    height: 5px !important;
   }
 
   .user-btn {
@@ -115,7 +183,7 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    font-size: 16px;
+    font-size: 15px;
     color: var(--text);
     background: transparent;
     flex-shrink: 0;
@@ -478,6 +546,7 @@
 
   .history-btns {
     display: flex;
+    flex-shrink: 0;
   }
   .history-btns button:last-child {
     display: none;
@@ -488,6 +557,16 @@
     width: auto;
     min-width: 0;
     padding: 6px 12px;
+  }
+
+  .topbar-right-actions {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .vibe-btn {
+    height: 36px;
+    padding: 0 8px;
   }
 
   #menu-btn {

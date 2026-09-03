@@ -176,7 +176,7 @@ window.AuraLyrics = {
       }
     }
 
-    const clientHeader = { 'Lrclib-Client': 'VMusic v3.4.0 (https://vmusicbyvd.vercel.app)' };
+    const clientHeader = { 'Lrclib-Client': 'VMusic v3.4.1 (https://vmusicbyvd.vercel.app)' };
 
     try {
       // 1. Try LRCLIB API direct match with duration parameter if cleanTitle and cleanArtist are present

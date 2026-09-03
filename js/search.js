@@ -46,6 +46,27 @@ window.AuraSearch = {
   init() {
     const input = document.getElementById('search-input');
     const dropdown = document.getElementById('search-dropdown');
+    const form = document.getElementById('search-form');
+    const searchBtn = document.getElementById('search-btn');
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.run();
+      });
+    }
+
+    if (searchBtn) {
+      searchBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.run();
+      });
+      searchBtn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.run();
+      });
+    }
+
     if (!input || !dropdown) return;
 
     // Show dropdown on focus
@@ -64,10 +85,20 @@ window.AuraSearch = {
       this.showDropdown();
     });
 
-    // Hide dropdown on Escape key
+    // Support keydown and keyup for Android soft keyboards
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         this.hideDropdown();
+      } else if (e.key === 'Enter' || e.keyCode === 13 || e.which === 13) {
+        e.preventDefault();
+        this.run();
+      }
+    });
+
+    input.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13 || e.which === 13) {
+        e.preventDefault();
+        this.run();
       }
     });
 
@@ -82,10 +113,25 @@ window.AuraSearch = {
 
   async run(autoplay = false) {
     const input = document.getElementById('search-input');
-    const q = input.value.trim();
-    if (!q) return;
+    const q = input ? input.value.trim() : '';
+    
+    // If query is empty, gracefully open search dashboard & focus
+    if (!q) {
+      this.focus();
+      return;
+    }
+
+    // Dismiss soft keyboard on Android / mobile
+    if (input) {
+      input.blur();
+    }
 
     this.hideDropdown();
+
+    // Close sidebar on mobile if open
+    if (window.AuraUI && window.AuraUI.toggleSidebar && document.querySelector('.sidebar.open')) {
+      window.AuraUI.toggleSidebar(false);
+    }
 
     window.AuraUI.showLoading();
     window.AuraState.currentView = 'search';
@@ -107,7 +153,10 @@ window.AuraSearch = {
   },
 
   handleKey(e) {
-    if (e.key === 'Enter') this.run();
+    if (e.key === 'Enter' || e.keyCode === 13 || e.which === 13) {
+      e.preventDefault();
+      this.run();
+    }
   },
 
   focus() {
@@ -119,6 +168,9 @@ window.AuraSearch = {
     window.AuraUI.setNavActive(1);
     window.AuraUI.renderSearchDashboard();
     this.showDropdown();
+    if (window.AuraUI && window.AuraUI.toggleSidebar && document.querySelector('.sidebar.open')) {
+      window.AuraUI.toggleSidebar(false);
+    }
   },
 
   quick(term, autoplay = false) {

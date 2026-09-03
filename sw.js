@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmusic-offline-v1';
+const CACHE_NAME = 'vmusic-offline-v3.4.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

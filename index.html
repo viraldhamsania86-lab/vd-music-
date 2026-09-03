@@ -20,22 +20,22 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/variables.css?v=3.4.0">
-  <link rel="stylesheet" href="css/reset.css?v=3.4.0">
-  <link rel="stylesheet" href="css/layout.css?v=3.4.0">
-  <link rel="stylesheet" href="css/sidebar.css?v=3.4.0">
-  <link rel="stylesheet" href="css/topbar.css?v=3.4.0">
-  <link rel="stylesheet" href="css/player.css?v=3.4.0">
-  <link rel="stylesheet" href="css/results.css?v=3.4.0">
-  <link rel="stylesheet" href="css/queue.css?v=3.4.0">
-  <link rel="stylesheet" href="css/animations.css?v=3.4.0">
-  <link rel="stylesheet" href="css/auth.css?v=3.4.0">
-  <link rel="stylesheet" href="css/trending.css?v=3.4.0">
-  <link rel="stylesheet" href="css/responsive.css?v=3.4.0">
-  <link rel="stylesheet" href="css/download-animation.css?v=3.4.0">
-  <link rel="stylesheet" href="css/splash.css?v=3.4.0">
-  <link rel="stylesheet" href="css/lyrics.css?v=3.4.0">
-  <link rel="stylesheet" href="css/guide.css?v=3.4.0">
+  <link rel="stylesheet" href="css/variables.css?v=3.4.1">
+  <link rel="stylesheet" href="css/reset.css?v=3.4.1">
+  <link rel="stylesheet" href="css/layout.css?v=3.4.1">
+  <link rel="stylesheet" href="css/sidebar.css?v=3.4.1">
+  <link rel="stylesheet" href="css/topbar.css?v=3.4.1">
+  <link rel="stylesheet" href="css/player.css?v=3.4.1">
+  <link rel="stylesheet" href="css/results.css?v=3.4.1">
+  <link rel="stylesheet" href="css/queue.css?v=3.4.1">
+  <link rel="stylesheet" href="css/animations.css?v=3.4.1">
+  <link rel="stylesheet" href="css/auth.css?v=3.4.1">
+  <link rel="stylesheet" href="css/trending.css?v=3.4.1">
+  <link rel="stylesheet" href="css/responsive.css?v=3.4.1">
+  <link rel="stylesheet" href="css/download-animation.css?v=3.4.1">
+  <link rel="stylesheet" href="css/splash.css?v=3.4.1">
+  <link rel="stylesheet" href="css/lyrics.css?v=3.4.1">
+  <link rel="stylesheet" href="css/guide.css?v=3.4.1">
 
   <link rel="icon" href="assets/icon.svg">
   <script>
@@ -174,7 +174,7 @@
         
         <div class="auth-footer">
           By playing music, you agree to our <a href="#">Vibe Terms</a>.<br>
-          <span style="font-size: 11px; opacity: 0.5; margin-top: 6px; display: inline-block; font-weight: 600;">v3.4.0 · AUDIO REVOLUTION</span>
+          <span style="font-size: 11px; opacity: 0.5; margin-top: 6px; display: inline-block; font-weight: 600;">v3.4.1 · AUDIO REVOLUTION</span>
         </div>
       </div>
     </div>
@@ -248,7 +248,7 @@
         </div>
         <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
           <span>Made with <a href="/game" target="_blank" title="🎵 Play Arijit Song Quiz!" style="text-decoration:none; cursor:pointer; display:inline-block; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.3)'" onmouseout="this.style.transform='scale(1)'">❤️</a> by <strong>vmusicbyvd</strong></span>
-          <span style="font-size: 10.5px; color: #a855f7; font-weight: 700; letter-spacing: 1px;">v3.4.0 · VMUSICBYVD</span>
+          <span style="font-size: 10.5px; color: #a855f7; font-weight: 700; letter-spacing: 1px;">v3.4.1 · VMUSICBYVD</span>
         </div>
       </nav>
     </aside>
@@ -272,21 +272,26 @@
           <button class="btn-circle" onclick="window.history.forward()" title="Forward"><i class="fas fa-chevron-right"></i></button>
         </div>
         
-        <div class="search-bar">
-          <i class="fas fa-search"></i>
-          <input type="text" id="search-input" placeholder="What do you want to listen to?" onkeydown="window.AuraSearch.handleKey(event)">
-          <button id="global-voice-btn" class="ai-mic-btn" onclick="window.AuraGuide.startGlobalVoiceCommand()" title="Speak to VD AI (Voice Command)" style="width:34px; height:34px; font-size:13px; margin-right:-4px;">
+        <form class="search-bar" id="search-form" action="javascript:void(0);" onsubmit="event.preventDefault(); window.AuraSearch.run();">
+          <i class="fas fa-search search-icon-left" onclick="window.AuraSearch.focus()" title="Search"></i>
+          <input type="search" id="search-input" placeholder="Search songs, artists..." enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onkeydown="window.AuraSearch.handleKey(event)">
+          <button type="button" id="global-voice-btn" class="ai-mic-btn" onclick="window.AuraGuide.startGlobalVoiceCommand()" title="Speak to VD AI (Voice Command)">
             <i class="fas fa-microphone"></i>
           </button>
-          <button onclick="window.AuraSearch.run()"><i class="fas fa-arrow-right"></i></button>
-          <div id="search-dropdown" class="search-dropdown"></div>
-        </div>
-        
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <button id="vibe-btn" onclick="window.AuraVibe.showVibePicker()" title="Change Vibe" style="background: var(--surface2); border: 1px solid var(--surface3); color: var(--text); padding: 0 16px; height: 40px; border-radius: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; transition: 0.3s; box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-            Global
+          <button type="submit" id="search-btn" class="search-btn" title="Search" aria-label="Search">
+            <i class="fas fa-arrow-right"></i>
           </button>
-          <button class="user-btn" onclick="window.AuraAuth.logout()">V</button>
+          <div id="search-dropdown" class="search-dropdown"></div>
+        </form>
+        
+        <div class="topbar-right-actions">
+          <button id="vibe-btn" class="vibe-btn" onclick="window.AuraVibe.showVibePicker()" title="Global Vibe: Change Country" aria-label="Change Country Vibe">
+            <div class="vibe-btn-glow"></div>
+            <span class="vibe-globe-icon">🌐</span>
+            <span class="vibe-country-code">ALL</span>
+            <span class="vibe-radar-pulse"></span>
+          </button>
+          <button class="user-btn" onclick="window.AuraAuth.logout()" title="Account">V</button>
         </div>
       </header>
       
@@ -506,22 +511,22 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/config.js?v=3.4.0"></script>
-  <script src="js/firebase-init.js?v=3.4.0"></script>
-  <script src="js/db.js?v=3.4.0"></script>
-  <script src="js/state.js?v=3.4.0"></script>
-  <script src="js/auth.js?v=3.4.0"></script>
-  <script src="js/api.js?v=3.4.0"></script>
-  <script src="js/player.js?v=3.4.0"></script>
-  <script src="js/ui.js?v=3.4.0"></script>
-  <script src="js/search.js?v=3.4.0"></script>
-  <script src="js/liked.js?v=3.4.0"></script>
-  <script src="js/queue.js?v=3.4.0"></script>
-  <script src="js/trending.js?v=3.4.0"></script>
-  <script src="js/lyrics.js?v=3.4.0"></script>
-  <script src="js/guide.js?v=3.4.0"></script>
-  <script src="js/vibe.js?v=3.4.0"></script>
-  <script src="js/main.js?v=3.4.0"></script>
+  <script src="js/config.js?v=3.4.1"></script>
+  <script src="js/firebase-init.js?v=3.4.1"></script>
+  <script src="js/db.js?v=3.4.1"></script>
+  <script src="js/state.js?v=3.4.1"></script>
+  <script src="js/auth.js?v=3.4.1"></script>
+  <script src="js/api.js?v=3.4.1"></script>
+  <script src="js/player.js?v=3.4.1"></script>
+  <script src="js/ui.js?v=3.4.1"></script>
+  <script src="js/search.js?v=3.4.1"></script>
+  <script src="js/liked.js?v=3.4.1"></script>
+  <script src="js/queue.js?v=3.4.1"></script>
+  <script src="js/trending.js?v=3.4.1"></script>
+  <script src="js/lyrics.js?v=3.4.1"></script>
+  <script src="js/guide.js?v=3.4.1"></script>
+  <script src="js/vibe.js?v=3.4.1"></script>
+  <script src="js/main.js?v=3.4.1"></script>
   <script>
     // Register Service Worker for Full Offline App
     if ('serviceWorker' in navigator) {

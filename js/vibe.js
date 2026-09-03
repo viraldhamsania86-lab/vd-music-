@@ -140,6 +140,23 @@ window.AuraVibe = {
     };
   },
 
+  getCountryCode(country) {
+    if (!country || country === 'None' || country === 'Global') return 'ALL';
+    const codes = {
+      'India': 'IND',
+      'USA': 'USA',
+      'United States': 'USA',
+      'Japan': 'JPN',
+      'South Korea': 'KOR',
+      'Brazil': 'BRA',
+      'Germany': 'GER',
+      'United Kingdom': 'UK',
+      'Spain': 'ESP',
+      'Canada': 'CAN'
+    };
+    return codes[country] || country.substring(0, 3).toUpperCase();
+  },
+
   applyVibe(country, refreshHome = true) {
     const vibe = this.getVibe(country);
     
@@ -149,9 +166,19 @@ window.AuraVibe = {
 
     const vibeBtn = document.getElementById('vibe-btn');
     if (vibeBtn) {
-      vibeBtn.innerHTML = (country === 'None' || !country) ? 'Global' : country;
-      vibeBtn.title = `Current Vibe: ${vibe.name}`;
-      vibeBtn.style.boxShadow = `0 0 15px rgba(${vibe.ambientRgb}, 0.3)`;
+      const isGlobal = (country === 'None' || !country || country === 'Global');
+      const emoji = isGlobal ? '🌐' : (vibe.emoji || '🎵');
+      const code = this.getCountryCode(country);
+      
+      vibeBtn.innerHTML = `
+        <div class="vibe-btn-glow"></div>
+        <span class="vibe-globe-icon">${emoji}</span>
+        <span class="vibe-country-code">${code}</span>
+        <span class="vibe-radar-pulse" style="background:${vibe.accent}; box-shadow:0 0 8px ${vibe.accent};"></span>
+      `;
+      vibeBtn.title = `Current Vibe: ${vibe.name || 'Global'} (Tap to change)`;
+      vibeBtn.style.borderColor = vibe.accent || 'rgba(168, 85, 247, 0.4)';
+      vibeBtn.style.boxShadow = `0 0 14px rgba(${vibe.ambientRgb || '168, 85, 247'}, 0.35)`;
     }
 
     if (refreshHome && window.AuraState.currentView === 'home') {

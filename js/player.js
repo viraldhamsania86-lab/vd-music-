@@ -278,6 +278,12 @@ window.AuraPlayer = {
     }
   },
 
+  search(q) {
+    if (window.AuraSearch && window.AuraSearch.quick) {
+      window.AuraSearch.quick(q, true);
+    }
+  },
+
   setupScrubber() {
     this.isDragging = false;
     // We wait for DOMContentLoaded or just grab it since this is called on DOMContentLoaded
