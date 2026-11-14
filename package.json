@@ -1,12 +1,19 @@
 {
   "name": "vmusicbyvd",
-  "version": "3.4.1",
+  "version": "3.5.0",
   "description": "A premium music player by Viral",
+  "license": "GPL-3.0-or-later",
   "main": "electron-main.js",
   "scripts": {
+    "dev": "node server.js",
+    "server": "node server.js",
     "start": "electron .",
-    "build": "electron-builder",
+    "build": "echo 'VMusic web build ready'",
+    "build:electron": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
     "package-win": "electron-packager . vmusicbyvd --platform=win32 --arch=x64 --out=dist_build --overwrite --ignore=VMusic-Android --ignore=dist --ignore=dist_build --ignore=claude_code_docs --ignore=AuraMusic\\.zip --ignore=AuraMusic_Installer_Latest\\.exe --ignore=vmusic.*\\.apk --ignore=vmusicbyvd\\.exe",
+    "package-mac": "electron-packager . vmusicbyvd --platform=darwin --arch=x64,arm64 --out=dist_build --overwrite --ignore=VMusic-Android --ignore=dist --ignore=dist_build --ignore=claude_code_docs",
     "vmusic": "node vmusic.js"
   },
   "devDependencies": {
@@ -30,9 +37,36 @@
       "output": "dist"
     },
     "win": {
-      "target": ["nsis", "portable"],
+      "target": [
+        "nsis",
+        "portable"
+      ],
       "verifyUpdateCodeSignature": false,
       "icon": "assets/icon.jpg"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.music",
+      "icon": "assets/icon.svg",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     },
     "nsis": {
       "oneClick": true,

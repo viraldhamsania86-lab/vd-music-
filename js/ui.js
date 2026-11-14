@@ -152,10 +152,107 @@ window.AuraUI = {
     }
 
     content.innerHTML = `
-      <h1 class="hero-greeting">${greeting}</h1>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 20px;">
+        <h1 class="hero-greeting" style="margin-bottom:0;">${greeting}</h1>
+        <div style="font-size: 0.8rem; color: var(--text3); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">Apple Fluid UI • v3.5.0</div>
+      </div>
+
+      <!-- Apple Design Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-tag">🔥 Trending Experience</div>
+        <h1 class="hero-title">Neon Odyssey (Deluxe)</h1>
+        <p class="hero-desc">Experience ethereal synth-waves, cinematic melodies, and futuristic sonic soundscapes sculpted by celestial synths.</p>
+        <div class="hero-buttons">
+          <button class="btn-primary" onclick="window.AuraSearch.quick('top global hits', true)">
+            <i class="fas fa-play" style="font-size: 13px;"></i>
+            Play Now
+          </button>
+          <button class="btn-outline" onclick="window.AuraTrending.show()">
+            <i class="fas fa-fire" style="color: #f43f5e;"></i>
+            Explore Trending
+          </button>
+        </div>
+      </div>
+
       ${vibeHeroHtml}
       ${vibeSectionHtml}
-      
+
+      <!-- Quick Vibes Pill Bar -->
+      <div style="display: flex; gap: 10px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px;">
+        <div class="panel-pill active" onclick="window.AuraUI.showHome()"><i class="fas fa-compass"></i> All Vibes</div>
+        <div class="panel-pill" onclick="window.AuraSearch.quick('top pop hits 2024', false)"><i class="fas fa-fire" style="color:#ff6b35;"></i> Pop Hits</div>
+        <div class="panel-pill" onclick="window.AuraSearch.quick('Hanuman Chalisa Gulshan Kumar Hariharan', false)"><i class="fas fa-om" style="color:#f59e0b;"></i> Bhakti & Peace</div>
+        <div class="panel-pill" onclick="window.AuraSearch.quick('Arijit Singh best hindi songs bollywood', false)"><i class="fas fa-heart" style="color:#ec4899;"></i> Bollywood Romantics</div>
+        <div class="panel-pill" onclick="window.AuraSearch.quick('synthwave retro chill', false)"><i class="fas fa-bolt" style="color:#8b5cf6;"></i> Synthwave</div>
+        <div class="panel-pill" onclick="window.AuraSearch.quick('lofi hip hop radio beats to relax chill study to', false)"><i class="fas fa-coffee" style="color:#10b981;"></i> Chill Lo-Fi</div>
+        <div class="panel-pill" onclick="window.AuraSearch.quick('edm electronic dance music', false)"><i class="fas fa-headphones" style="color:#06b6d4;"></i> Electronic & EDM</div>
+      </div>
+
+      <!-- Recommended For You (Apple Design Cards) -->
+      <div class="section-head">
+        <h2 class="section-title"><i class="fas fa-magic" style="color:#c084fc;"></i> Recommended For You</h2>
+        <span class="see-all" onclick="window.AuraTrending.show()">See All</span>
+      </div>
+      <div class="grid-container">
+        <div class="music-card" onclick="window.AuraSearch.quick('Starboy The Weeknd', true)">
+          <div class="card-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&auto=format&fit=crop&q=80" alt="Starboy Echoes" class="card-thumb">
+            <div class="card-play-hover"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="card-title">Starboy Echoes</div>
+          <div class="card-sub">The Weeknd ft. Daft Punk</div>
+        </div>
+
+        <div class="music-card" onclick="window.AuraSearch.quick('Midnight City M83', true)">
+          <div class="card-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&auto=format&fit=crop&q=80" alt="Midnight City Lights" class="card-thumb">
+            <div class="card-play-hover"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="card-title">Midnight City Lights</div>
+          <div class="card-sub">M83 • Dream Pop</div>
+        </div>
+
+        <div class="music-card" onclick="window.AuraSearch.quick('Levitating Dua Lipa', true)">
+          <div class="card-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&auto=format&fit=crop&q=80" alt="Levitating Dreams" class="card-thumb">
+            <div class="card-play-hover"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="card-title">Levitating Dreams</div>
+          <div class="card-sub">Dua Lipa • Future Nostalgia</div>
+        </div>
+
+        <div class="music-card" onclick="window.AuraSearch.quick('Hanuman Chalisa Gulshan Kumar', true)">
+          <div class="card-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80" alt="Hanuman Chalisa" class="card-thumb">
+            <div class="card-play-hover"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="card-title">Shree Hanuman Chalisa</div>
+          <div class="card-sub">Hariharan • Gulshan Kumar</div>
+        </div>
+
+        <div class="music-card" onclick="window.AuraSearch.quick('Kesariya Brahmastra Arijit Singh', true)">
+          <div class="card-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80" alt="Kesariya" class="card-thumb">
+            <div class="card-play-hover"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="card-title">Kesariya Romance</div>
+          <div class="card-sub">Arijit Singh • Pritam</div>
+        </div>
+
+        <div class="music-card" onclick="window.AuraSearch.quick('Coffee Rain Lofi Chill beats', true)">
+          <div class="card-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=400&auto=format&fit=crop&q=80" alt="Coffee & Rain Lofi" class="card-thumb">
+            <div class="card-play-hover"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="card-title">Coffee & Rain Lofi</div>
+          <div class="card-sub">Chilled Beats • Rainy Afternoon</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title"><i class="fas fa-sliders-h" style="color:var(--accent);"></i> Filters & Categories</h2>
+      </div>
+
       <div class="home-filter-container" style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
         <span style="color: var(--text3); font-size: 0.9rem; font-weight: 500;">Sort & Filter:</span>
         <div class="sort-toggle" style="margin-right: 0;">
@@ -588,8 +685,11 @@ window.AuraUI = {
     if (icon) icon.className = playing ? 'fas fa-pause' : 'fas fa-play';
     const fullIcon = document.getElementById('full-play-icon');
     if (fullIcon) fullIcon.className = playing ? 'fas fa-pause fa-lg' : 'fas fa-play fa-lg';
-    const crazyIcon = document.getElementById('ai-crazy-play-icon');
-    if (crazyIcon) crazyIcon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+
+    const playerEl = document.querySelector('.player');
+    if (playerEl) playerEl.classList.toggle('is-playing', !!playing);
+    const waveEl = document.getElementById('audioWaveVisualizer');
+    if (waveEl) waveEl.classList.toggle('eq-paused', !playing);
   },
 
   updateHeartBtn(id) {
@@ -623,10 +723,6 @@ window.AuraUI = {
     };
     
     this.updateHeartBtn(track.id);
-
-    if (window.AuraGuide && typeof window.AuraGuide.updateCrazyVisualizerTrack === 'function') {
-      window.AuraGuide.updateCrazyVisualizerTrack(track);
-    }
 
     // Auto load / pre-fetch synced lyrics whenever a new track plays
     if (window.AuraLyrics && track) {
@@ -1216,8 +1312,7 @@ window.AuraUI = {
         this.showApiGenerator();
         break;
       case 'guide':
-        if (window.AuraGuide) window.AuraGuide.show();
-        else this.showHome();
+        this.showHome();
         break;
       case 'search':
         if (prev.payload && prev.payload.query) {

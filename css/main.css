@@ -30,11 +30,9 @@
   box-shadow: 0 6px 15px rgba(0, 210, 255, 0.15);
 }
 .sort-btn.active {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #030406;
-  border-color: transparent;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(0, 210, 255, 0.4);
+  background-color: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
   font-weight: 700;
 }
 

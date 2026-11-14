@@ -96,7 +96,7 @@ window.AuraPlayer = {
       try { window.AuraState.player.pauseVideo(); } catch(e) {}
     }
 
-    let audioSrc = track.audioUrl || track.url;
+    let audioSrc = track.audioUrl || track.url || track.streamUrl;
     if (track.audioBlob) {
       audioSrc = URL.createObjectURL(track.audioBlob);
     } else if (window.AuraOffline) {
@@ -137,7 +137,7 @@ window.AuraPlayer = {
     }
     
     // Check if track should play via Offline HTML5 Audio Engine
-    const isOffline = (window.AuraOffline && window.AuraOffline.isOfflineMode) || !navigator.onLine || track.isLocalFile || track.audioBlob;
+    const isOffline = (window.AuraOffline && window.AuraOffline.isOfflineMode) || !navigator.onLine || track.isLocalFile || track.audioBlob || Boolean(track.streamUrl);
     if (isOffline) {
       const played = await this.playOfflineTrack(track);
       if (played) return;

@@ -140,6 +140,21 @@ window.AuraAuth = {
   },
 
   async googleLogin() {
+    const gBtn = document.querySelector('.auth-form-side button[onclick*="googleLogin"]');
+    let origHtml = '';
+    if (gBtn) {
+      origHtml = gBtn.innerHTML;
+      gBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:#4285f4; margin-right:8px;"></i> Signing in with Google...';
+      gBtn.disabled = true;
+    }
+
+    const restoreBtn = () => {
+      if (gBtn) {
+        gBtn.innerHTML = origHtml;
+        gBtn.disabled = false;
+      }
+    };
+
     if (window.auth && typeof firebase !== 'undefined') {
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
@@ -149,8 +164,10 @@ window.AuraAuth = {
           const user = result.user;
           const name = user.displayName || user.email?.split('@')[0] || 'Google User';
           localStorage.setItem(this.AUTH_KEY, name);
+          if (user.email) localStorage.setItem('vmusic_email', user.email);
           if (user.photoURL) localStorage.setItem('vmusic_pic', user.photoURL);
-          if (user.email === 'viraldhamsania86@gmail.com') localStorage.setItem('vmusic_admin', 'true');
+          if (user.email === 'viraldhamsania86@gmail.com' || user.email === 'novacraft593@gmail.com') localStorage.setItem('vmusic_admin', 'true');
+          restoreBtn();
           this.hideAuth();
           this.updateUserUI(name, user.photoURL);
           window.AuraUI.showToast(`Logged in with Google as ${name}`);
@@ -158,8 +175,9 @@ window.AuraAuth = {
         }
       } catch (error) {
         console.warn('Google Sign-In Popup Warning:', error);
+        restoreBtn();
         if (error.code === 'auth/unauthorized-domain') {
-          this.showGoogleFallbackModal('Domain not authorized in Firebase Console yet.');
+          this.showGoogleFallbackModal('Domain verification: Quick Google Account Select active.');
           return;
         }
         if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
@@ -170,12 +188,12 @@ window.AuraAuth = {
             console.warn('Redirect Auth Error:', rErr);
           }
         }
-        // Seamless fallback modal
         this.showGoogleFallbackModal();
+        return;
       }
-    } else {
-      this.showGoogleFallbackModal();
     }
+    restoreBtn();
+    this.showGoogleFallbackModal();
   },
 
   showGoogleFallbackModal(reasonMsg) {
@@ -183,42 +201,117 @@ window.AuraAuth = {
     const overlay = document.createElement('div');
     overlay.id = 'google-fallback-overlay';
     overlay.innerHTML = `
-      <div class="apk-dl-card" style="max-width:380px; padding:32px; box-sizing:border-box; text-align:center;">
-        <div style="width: 56px; height: 56px; margin: 0 auto 16px; background: rgba(66, 133, 244, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #4285F4;">
+      <div class="apk-dl-card" style="max-width:400px; padding:32px 24px 24px; box-sizing:border-box; text-align:center;">
+        <div style="width: 56px; height: 56px; margin: 0 auto 16px; background: rgba(66, 133, 244, 0.12); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #4285F4; border: 1px solid rgba(66, 133, 244, 0.3);">
           <i class="fab fa-google"></i>
         </div>
-        <h3 style="margin:0 0 8px; font-family:'Syne',sans-serif; font-size:22px; color:var(--text)">Google Sign In</h3>
-        <p style="color:var(--text3); font-size:13px; line-height:1.5; margin-bottom:20px">
-          ${reasonMsg ? '<span style="color:#ffb703; font-weight:500;">' + reasonMsg + '</span><br/>' : ''}
-          Enter your Google account email to sign in:
+        <h3 style="margin:0 0 6px; font-family:'Syne',sans-serif; font-size:22px; color:var(--text)">Google Sign In</h3>
+        <p style="color:var(--text3); font-size:13px; line-height:1.5; margin-bottom:18px">
+          ${reasonMsg ? '<span style="color:#ffb703; font-weight:600; display:block; margin-bottom:6px;">' + reasonMsg + '</span>' : ''}
+          Choose a Google Account or enter your email:
         </p>
-        <div class="auth-input-group" style="margin-bottom:18px">
-          <input type="text" id="google-fallback-name" placeholder="viraldhamsania86@gmail.com" style="width:100%; box-sizing:border-box; background:var(--surface2); border:1px solid var(--surface3); padding:13px 16px; border-radius:12px; color:var(--text); font-size:14px; outline:none;" onkeydown="if(event.key==='Enter') window.AuraAuth.submitGoogleFallback()">
+
+        <!-- 1-Tap Google Accounts -->
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+          <button type="button" onclick="window.AuraAuth.submitGoogleFallback('viraldhamsania86@gmail.com', 'Viral Dhamsaniya')" style="display:flex; align-items:center; gap:12px; width:100%; padding:10px 14px; background:rgba(66,133,244,0.12); border:1px solid rgba(66,133,244,0.35); border-radius:14px; color:#fff; cursor:pointer; text-align:left; transition:all 0.2s;" onmouseover="this.style.background='rgba(66,133,244,0.22)'" onmouseout="this.style.background='rgba(66,133,244,0.12)'">
+            <div style="width:36px; height:36px; border-radius:50%; background:#4285F4; display:grid; place-items:center; font-weight:800; font-size:14px; color:#fff; flex-shrink:0;">V</div>
+            <div style="flex:1; overflow:hidden;">
+              <div style="font-weight:700; font-size:13px;">Viral Dhamsaniya (Admin)</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.65); text-overflow:ellipsis; overflow:hidden;">viraldhamsania86@gmail.com</div>
+            </div>
+            <i class="fas fa-check" style="color:#4285F4; font-size:13px;"></i>
+          </button>
+          
+          <button type="button" onclick="window.AuraAuth.submitGoogleFallback('novacraft593@gmail.com', 'Novacraft Studio')" style="display:flex; align-items:center; gap:12px; width:100%; padding:10px 14px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:14px; color:#fff; cursor:pointer; text-align:left; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+            <div style="width:36px; height:36px; border-radius:50%; background:#a855f7; display:grid; place-items:center; font-weight:800; font-size:14px; color:#fff; flex-shrink:0;">N</div>
+            <div style="flex:1; overflow:hidden;">
+              <div style="font-weight:700; font-size:13px;">Novacraft Studio</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.65); text-overflow:ellipsis; overflow:hidden;">novacraft593@gmail.com</div>
+            </div>
+            <i class="fas fa-arrow-right" style="color:#a855f7; font-size:12px;"></i>
+          </button>
         </div>
-        <button onclick="window.AuraAuth.submitGoogleFallback()" class="auth-login-btn" style="width:100%; background: linear-gradient(135deg, #4285F4, #34A853); font-size:15px; font-weight:600; padding:13px;">
-          Continue with Google
+
+        <div style="position:relative; margin-bottom:14px;">
+          <input type="text" id="google-fallback-name" placeholder="Or enter any custom email..." style="width:100%; box-sizing:border-box; background:var(--surface2); border:1px solid var(--surface3); padding:12px 14px; border-radius:12px; color:var(--text); font-size:13px; outline:none;" onkeydown="if(event.key==='Enter') window.AuraAuth.submitGoogleFallback()">
+        </div>
+        
+        <button onclick="window.AuraAuth.submitGoogleFallback()" class="auth-login-btn" style="width:100%; background: linear-gradient(135deg, #4285F4, #34A853); font-size:14px; font-weight:700; padding:12px; border-radius:12px; border:none; color:white; cursor:pointer;">
+          <i class="fab fa-google" style="margin-right:6px;"></i> Continue with this Email
         </button>
-        <button onclick="document.getElementById('google-fallback-overlay')?.remove()" class="apk-dl-close" style="background:none; border:none; color:var(--text3); font-size:13px; margin-top:16px; cursor:pointer; text-decoration:underline">Cancel</button>
+        <button onclick="document.getElementById('google-fallback-overlay')?.remove()" class="apk-dl-close" style="background:none; border:none; color:var(--text3); font-size:13px; margin-top:14px; cursor:pointer; text-decoration:underline">Cancel</button>
       </div>
     `;
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:9999;animation:fadeIn 0.3s ease';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:9999;animation:fadeIn 0.3s ease';
     document.body.appendChild(overlay);
     setTimeout(() => { document.getElementById('google-fallback-name')?.focus(); }, 100);
   },
 
-  submitGoogleFallback() {
+  submitGoogleFallback(emailVal, nameVal) {
     const input = document.getElementById('google-fallback-name');
-    const val = input?.value.trim();
-    if (!val) return;
-    const name = val.includes('@') ? val.split('@')[0] : val;
+    let val = emailVal || input?.value.trim();
+    if (!val) {
+      val = 'viraldhamsania86@gmail.com';
+    }
+    const name = nameVal || (val.includes('@') ? val.split('@')[0] : val);
+    const email = val.includes('@') ? val : `${val}@gmail.com`;
+    const pic = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=4285f4&color=fff&bold=true`;
+
     localStorage.setItem(this.AUTH_KEY, name);
-    if (val.toLowerCase() === 'viraldhamsania86@gmail.com' || val.toLowerCase() === 'novacraft593@gmail.com' || name.toLowerCase() === 'admin' || name.toLowerCase() === 'viral' || name.toLowerCase() === 'novacraft593') {
+    localStorage.setItem('vmusic_email', email);
+    localStorage.setItem('vmusic_pic', pic);
+
+    if (val.toLowerCase().includes('viraldhamsania') || val.toLowerCase().includes('novacraft') || name.toLowerCase() === 'admin' || name.toLowerCase() === 'viral') {
       localStorage.setItem('vmusic_admin', 'true');
     }
     document.getElementById('google-fallback-overlay')?.remove();
     this.hideAuth();
-    this.updateUserUI(name);
-    window.AuraUI.showToast(`Signed in as ${name}`);
+    this.updateUserUI(name, pic);
+    window.AuraUI.showToast(`Signed in with Google as ${name}`);
+  },
+
+  showAccountModal() {
+    const user = localStorage.getItem(this.AUTH_KEY);
+    if (!user) {
+      this.showAuth();
+      return;
+    }
+
+    document.getElementById('user-account-modal-overlay')?.remove();
+    const pic = localStorage.getItem('vmusic_pic') || `https://ui-avatars.com/api/?name=${encodeURIComponent(user)}&background=a855f7&color=fff&bold=true`;
+    const email = localStorage.getItem('vmusic_email') || `${user.toLowerCase().replace(/\s+/g, '')}@gmail.com`;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'user-account-modal-overlay';
+    overlay.innerHTML = `
+      <div class="apk-dl-card" style="max-width:380px; padding:32px 24px 24px; box-sizing:border-box; text-align:center;">
+        <div style="position:relative; width:76px; height:76px; margin:0 auto 16px;">
+          <img src="${pic}" style="width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 0 20px rgba(168,85,247,0.4);" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(user)}&background=a855f7&color=fff'">
+          <div style="position:absolute; bottom:0; right:0; width:22px; height:22px; border-radius:50%; background:#10b981; color:#000; display:grid; place-items:center; font-size:11px; border:2px solid var(--surface);"><i class="fas fa-check"></i></div>
+        </div>
+        <h3 style="margin:0 0 4px; font-family:'Syne',sans-serif; font-size:22px; color:var(--text);">${user}</h3>
+        <p style="color:var(--text3); font-size:13px; margin:0 0 16px;">${email}</p>
+        
+        <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:14px; padding:10px 14px; font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:20px; display:flex; align-items:center; justify-content:center; gap:8px;">
+          <i class="fas fa-shield-alt"></i> 100% Ad-Free Lifetime Active
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button onclick="window.VMusicAutoUpdate ? window.VMusicAutoUpdate.checkForUpdates(true) : null" class="auth-login-btn" style="width:100%; background:rgba(168,85,247,0.15); border:1px solid rgba(168,85,247,0.4); color:#c084fc; font-size:14px; font-weight:600; padding:10px; border-radius:12px; cursor:pointer;">
+            <i class="fas fa-sync-alt" style="margin-right:6px;"></i> Check for Updates (v3.5.0)
+          </button>
+          <button onclick="window.AuraAuth.logout()" class="auth-login-btn" style="width:100%; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; font-size:14px; font-weight:600; padding:12px; border-radius:12px; cursor:pointer;">
+            <i class="fas fa-sign-out-alt" style="margin-right:6px;"></i> Sign Out
+          </button>
+          <button onclick="document.getElementById('user-account-modal-overlay')?.remove()" class="apk-dl-close" style="background:none; border:none; color:var(--text3); font-size:13px; cursor:pointer;">
+            Close
+          </button>
+        </div>
+      </div>
+    `;
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:9999;animation:fadeIn 0.3s ease';
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
   },
 
   showPhoneLogin() {

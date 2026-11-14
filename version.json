@@ -1,6 +1,9 @@
 {
-  "versionCode": 43,
-  "versionName": "3.4.1",
+  "versionCode": 44,
+  "versionName": "3.5.0",
   "majorUpdate": true,
-  "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk"
+  "releaseDate": "2026-11-14",
+  "releaseNotes": "Apple Liquid Glass UI design system, iOS & macOS native platform integration, automatic background updates, and audio performance improvements.",
+  "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
+  "webUrl": "https://vmusicbyvd.vercel.app"
 }

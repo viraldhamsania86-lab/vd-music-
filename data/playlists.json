@@ -1,0 +1,21 @@
+[
+  {
+    "id": "favs",
+    "name": "My Favorites",
+    "songIds": [
+      1,
+      2,
+      4
+    ],
+    "createdAt": "2026-09-29T17:49:25.783Z"
+  },
+  {
+    "id": "focus",
+    "name": "Focus & Study",
+    "songIds": [
+      3,
+      10
+    ],
+    "createdAt": "2026-09-29T17:49:25.785Z"
+  }
+]

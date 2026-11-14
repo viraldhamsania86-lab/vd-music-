@@ -1,9 +1,14 @@
 {
   "version": 2,
   "cleanUrls": true,
+  "outputDirectory": ".",
   "rewrites": [
     {
-      "source": "/((?!version\\.json|vmusicbyvd\\.apk|vmusic\\.apk|sw\\.js|css/|js/|assets/|.*\\..*).*)",
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/((?!version\\.json|manifest\\.json|sw\\.js|css/|js/|assets/|api/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]

@@ -1,71 +1,107 @@
+/* ============================================
+   Layout — Clean Human-Built Architecture
+   Zero Gradients • Solid Surfaces • High Performance
+   ============================================ */
+
 body {
   display: grid;
   grid-template-columns: var(--sidebar) 1fr;
   grid-template-rows: 1fr var(--player-h);
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
 }
 
 .sidebar-overlay {
   display: none;
 }
 
+/* Solid Left Navigation Column */
 .sidebar {
   grid-column: 1;
   grid-row: 1;
-  background: var(--surface);
-  border-right: 1px solid var(--surface2);
+  background-color: #0f1116;
+  border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
-  min-height: 0; /* allow sidebar to shrink inside grid */
+  min-height: 0;
+  padding-top: max(var(--safe-top), 8px);
+  padding-left: var(--safe-left);
+  z-index: 80;
 }
 
+/* Main Content Stage */
 .main {
   grid-column: 2;
   grid-row: 1;
   background-color: var(--bg);
-  background-image: radial-gradient(circle at 50% 0%, rgba(var(--ambient-rgb, 10, 10, 15), 0.15) 0%, transparent 60%);
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  min-height: 0; /* allow main to shrink inside grid */
-  min-width: 0;  /* prevent text from blowing out the column */
-  transition: background-image 1.5s ease;
-  animation: ambient-breathe 8s infinite alternate ease-in-out;
+  min-height: 0;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
 }
 
-@keyframes ambient-breathe {
-  0% { background-image: radial-gradient(circle at 50% 0%, rgba(var(--ambient-rgb, 10, 10, 15), 0.15) 0%, transparent 50%); }
-  100% { background-image: radial-gradient(circle at 50% 0%, rgba(var(--ambient-rgb, 10, 10, 15), 0.3) 0%, transparent 80%); }
-}
-
-.player {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  background: var(--surface);
-  border-top: 1px solid var(--surface2);
-  z-index: 100;
-}
-
-#content {
-  padding: 24px;
-  padding-bottom: calc(var(--player-h) + 24px);
-  width: 100%;
-}
-
+/* Sticky Solid Topbar */
 #topbar {
   position: sticky;
   top: 0;
-  height: 56px;
+  height: var(--topbar-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
-  gap: 12px;
-  background: rgba(10, 10, 15, 0.8);
-  backdrop-filter: blur(20px);
+  padding: var(--safe-top) calc(28px + var(--safe-right)) 0 calc(28px + var(--safe-left));
+  gap: 16px;
+  background-color: #101218;
+  border-bottom: 1px solid var(--border);
   z-index: 90;
   width: 100%;
+}
+
+/* Primary Content Canvas */
+#content {
+  padding: 24px calc(28px + var(--safe-right)) 40px calc(28px + var(--safe-left));
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Docked Bottom Player Bar */
+.player {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: var(--player-h);
+  background-color: #12141b;
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+/* Simple Clean Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232733;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #323849;
 }

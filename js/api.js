@@ -20,13 +20,46 @@ window.AuraAPI = {
       }
     }
 
-    // 2. Try Piped
+    // 2. Direct iTunes Search API (works on file://, localhost, zero keys required, 100% CORS-friendly)
+    try {
+      const itunesResults = await this.searchITunes(query);
+      if (itunesResults && itunesResults.length > 0) return itunesResults;
+    } catch (e) {
+      console.warn('iTunes API failed', e);
+    }
+
+    // 3. Fallback to Local/Vercel Serverless Backend API
+    try {
+      const bResp = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+      if (bResp.ok) {
+        const bData = await bResp.json();
+        if (bData && bData.results && bData.results.length > 0) {
+          return bData.results.map(r => ({
+            id: r.ytId || String(r.id),
+            videoId: r.ytId || 'BddP6PYo2gs',
+            title: r.title,
+            artist: r.artist,
+            thumbnail: r.cover,
+            duration: r.duration || 220,
+            durationText: this.formatDuration(r.duration || 220),
+            streamUrl: r.streamUrl
+          }));
+        }
+      }
+    } catch (e) {}
+
+    // 4. Try Piped instances
     const isPodcast = (window.AuraState && window.AuraState.currentView === 'podcasts') || (window.AuraSearch && window.AuraSearch.activeFilterType === 'podcast');
-    for (const base of PIPED_INSTANCES) {
+    const workingPiped = [
+      'https://api.piped.projectsegfau.lt',
+      'https://pipedapi.tokhmi.xyz',
+      'https://piped-api.garudalinux.org'
+    ];
+    for (const base of workingPiped) {
       try {
         const filter = isPodcast ? 'all' : 'music_songs';
         const url = `${base}/search?q=${encodeURIComponent(query)}&filter=${filter}`;
-        const resp = await fetch(url);
+        const resp = await fetch(url, { signal: AbortSignal.timeout(3500) });
         if (!resp.ok) continue;
         const data = await resp.json();
         return this.normalizePiped(data.items || data, isLong);
@@ -34,7 +67,35 @@ window.AuraAPI = {
         console.warn(`Piped instance failed: ${base}`);
       }
     }
+
     return [];
+  },
+
+  async searchITunes(query) {
+    try {
+      const resp = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=30`);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (!data.results || data.results.length === 0) return null;
+      return data.results.map((item, idx) => {
+        const durationSec = Math.round((item.trackTimeMillis || 200000) / 1000);
+        return {
+          id: `itunes-${item.trackId || idx}`,
+          videoId: item.previewUrl ? null : 'BddP6PYo2gs',
+          title: item.trackName || item.collectionName || query,
+          artist: item.artistName || 'Unknown Artist',
+          album: item.collectionName || 'Single',
+          thumbnail: (item.artworkUrl100 || '').replace('100x100bb', '600x600bb') || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=450&auto=format&fit=crop&q=80',
+          duration: durationSec,
+          durationText: this.formatDuration(durationSec),
+          streamUrl: item.previewUrl,
+          genre: (item.primaryGenreName || 'Music').toLowerCase()
+        };
+      });
+    } catch (e) {
+      console.warn('iTunes API search failed', e);
+      return null;
+    }
   },
 
   async searchYouTube(query, simple = false, isLong = false) {
@@ -106,7 +167,7 @@ window.AuraAPI = {
     const filtered = data.items
       .filter(item => item.id && item.id.videoId)
       .map(item => {
-        const d = durationMap[item.id.videoId] || { seconds: 0, text: 'LIVE', isLive: true };
+        const d = durationMap[item.id.videoId] || { seconds: 210, text: '3:30', isLive: false };
         return {
           id: item.id.videoId,
           title: item.snippet.title,

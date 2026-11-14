@@ -27,16 +27,9 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 255, 200, 0.015) 0px,
-    rgba(0, 255, 200, 0.015) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  background: transparent;
   pointer-events: none;
   z-index: 10;
-  animation: dl-scanline-scroll 8s linear infinite;
 }
 
 /* ── Horizontal scan bar ── */
@@ -45,10 +38,10 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, transparent, rgba(0, 255, 200, 0.12), transparent);
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.15;
   z-index: 11;
-  animation: dl-scan-bar 3s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -68,11 +61,7 @@
 .dl-cyber-grid {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(0, 255, 200, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 200, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  animation: dl-grid-pulse 4s ease-in-out infinite;
+  background: transparent;
 }
 
 @keyframes dl-grid-pulse {
@@ -86,12 +75,7 @@
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle,
-    rgba(0, 255, 200, 0.08) 0%,
-    rgba(0, 255, 200, 0.03) 40%,
-    transparent 70%
-  );
-  animation: dl-glow-pulse 2s ease-in-out infinite;
+  background: transparent;
 }
 
 @keyframes dl-glow-pulse {
@@ -117,8 +101,8 @@
   width: 130px;
   height: 130px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0a0a1a 0%, #0d1117 100%);
-  border: 2px solid rgba(0, 255, 200, 0.4);
+  background: var(--surface);
+  border: 2px solid var(--accent);
   box-shadow:
     0 0 30px rgba(0, 255, 200, 0.2),
     0 0 60px rgba(0, 255, 200, 0.08),

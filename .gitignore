@@ -32,6 +32,11 @@ lyrics imp/
 game/
 ideajuice/
 .agents/
+Design4Cloud/
+vd 2/
+demoni.html
+design.html
+*.backup.html
 
 # Python video scripts & assets
 build_multi_scene_anime.py

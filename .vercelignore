@@ -3,7 +3,6 @@ dist
 .git
 .vercel
 package-lock.json
-package.json
 electron-main.js
 auramusic_plan.md
 auramusic_walkthrough.md
@@ -17,3 +16,15 @@ sc proj
 dist_build
 AuraMusic
 VMusic-Android
+lyrics imp
+ideajuice
+game
+*.zip
+*.log
+vd 2
+Design4Cloud
+demoni.html
+design.html
+index.vmusic.backup.html
+*.exe
+vmusic.apk

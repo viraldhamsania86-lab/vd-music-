@@ -196,13 +196,22 @@
     width: 100%;
   }
 
-  /* ---- Player ---- */
+  /* ---- Player on Mobile ---- */
   .player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    min-height: 100px;
+    border-radius: 0;
     flex-direction: column;
-    height: var(--player-h);
-    padding: 6px 10px;
+    padding: 6px 14px calc(env(safe-area-inset-bottom, 0px) + 6px);
+    background-color: #12141a;
+    border-top: 1px solid var(--border);
     gap: 2px;
-    overflow: hidden;
+    box-sizing: border-box;
   }
 
   .player-track {
@@ -588,13 +597,22 @@
     width: 100%;
   }
 
-  /* ---- Player ---- */
+  /* ---- Player on Tablets ---- */
   .player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    min-height: 100px;
+    border-radius: 0;
     flex-direction: column;
-    height: var(--player-h);
-    padding: 8px 16px;
+    padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 6px);
+    background-color: #12141a;
+    border-top: 1px solid var(--border);
     gap: 4px;
-    overflow: hidden;
+    box-sizing: border-box;
   }
 
   .player-track {

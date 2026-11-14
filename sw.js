@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmusic-offline-v3.4.1';
+const CACHE_NAME = 'vmusic-offline-v3.5.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -35,20 +35,45 @@ const ASSETS_TO_CACHE = [
   './js/vibe.js',
   './js/offline.js',
   './js/main.js',
+  './js/autoupdate.js',
   './assets/icon.svg'
 ];
 
-// Install Event - Cache Core Assets
+// Message listener for skipWaiting and client communication
+self.addEventListener('message', (event) => {
+  if (event.data) {
+    if (event.data.type === 'SKIP_WAITING' || event.data === 'SKIP_WAITING') {
+      console.log('[Service Worker] SKIP_WAITING received, calling self.skipWaiting()');
+      self.skipWaiting();
+    }
+  }
+});
+
+// Install Event - Cache Core Assets & Notify Clients
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching App Shell and Assets');
+      console.log('[Service Worker] Caching App Shell and Assets (v3.5.0)');
       return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    }).then(async () => {
+      // Notify active clients that new cache is installed
+      try {
+        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of clients) {
+          client.postMessage({
+            type: 'SW_INSTALLED',
+            version: '3.5.0',
+            cacheName: CACHE_NAME
+          });
+        }
+      } catch (err) {
+        console.warn('[Service Worker] Error notifying clients on install:', err);
+      }
+    })
   );
 });
 
-// Activate Event - Clean Up Old Caches
+// Activate Event - Clean Up Old Caches & Notify Active Clients
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keyList) => {
@@ -58,18 +83,40 @@ self.addEventListener('activate', (event) => {
           return caches.delete(key);
         }
       }));
-    }).then(() => self.clients.claim())
+    }).then(async () => {
+      await self.clients.claim();
+      try {
+        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of clients) {
+          client.postMessage({
+            type: 'SW_ACTIVATED',
+            version: '3.5.0',
+            cacheName: CACHE_NAME
+          });
+        }
+      } catch (err) {
+        console.warn('[Service Worker] Error notifying clients on activate:', err);
+      }
+    })
   );
 });
 
-// Fetch Event - Serve Cached Assets When Offline
+// Fetch Event - Serve Cached Assets When Offline, Network-First for version.json & dynamic APIs
 self.addEventListener('fetch', (event) => {
-  // Ignore non-GET requests and external API stream proxies that might require direct network
+  // Ignore non-GET requests
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
 
-  // For API endpoints or YouTube requests, prioritize network first, fallback to offline response
+  // version.json should never be cached stale so update checks remain accurate
+  if (url.pathname.endsWith('version.json')) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // For API endpoints or external requests, prioritize network first
   if (url.origin !== self.location.origin) {
     return;
   }
@@ -77,7 +124,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        // Return cached version, and update cache in background
+        // Return cached version, and revalidate in background
         fetch(event.request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             caches.open(CACHE_NAME).then((cache) => {
