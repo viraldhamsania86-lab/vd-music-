@@ -414,7 +414,7 @@
     const durationSec = Math.round(Number(track.durationSec !== undefined ? track.durationSec : (track.duration || 0)));
 
     const clientHeaders = {
-      'Lrclib-Client': 'VMusic v3.5.0 (https://vmusicbyvd.vercel.app)'
+      'Lrclib-Client': 'VMusic v3.6.0 (https://vmusicbyvd.vercel.app)'
     };
 
     // 2. Fetch from LRCLIB direct get endpoint
