@@ -24,3 +24,15 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyN') window.AuraPlayer.next();
   if (e.code === 'KeyP') window.AuraPlayer.prev();
 });
+
+// Liquid Glass Optical Physics Tracking (Pure neutral light specular reflection • NO color gradients)
+window.addEventListener('pointermove', (e) => {
+  const cards = document.querySelectorAll('.music-card, .genre-card, .hero-banner, .tracks-table-card, .liquid-glass');
+  for (let i = 0; i < cards.length; i++) {
+    const rect = cards[i].getBoundingClientRect();
+    if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      cards[i].style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      cards[i].style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    }
+  }
+}, { passive: true });

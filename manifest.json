@@ -1,7 +1,7 @@
 {
-  "name": "VMusic — Feel the Sound",
-  "short_name": "VMusic",
-  "description": "Ad-free high fidelity music player and stream player by vd",
+  "name": "V Music by VD",
+  "short_name": "V Music",
+  "description": "Architectural smoked Liquid Glass music player by VD",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -11,8 +11,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#07090e",
-  "theme_color": "#07090e",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
   "orientation": "portrait-primary",
   "categories": [
     "music",

@@ -1,4 +1,8 @@
-/* Trending Page */
+/* ==========================================================================
+   Trending — Apple Liquid Glass Architecture
+   Translucent Materials • Refraction Optics • Zero Color Gradients
+   ========================================================================== */
+
 .trending-header {
   display: flex;
   align-items: center;
@@ -24,12 +28,6 @@
 .trending-fire-icon {
   font-size: 36px;
   animation: fire-pulse 1.5s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px rgba(255, 107, 53, 0.6));
-}
-
-@keyframes trending-shimmer {
-  0% { background-position: 0% center; }
-  100% { background-position: 200% center; }
 }
 
 @keyframes fire-pulse {
@@ -44,13 +42,13 @@
   font-size: 12px;
   color: var(--text2);
   background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(20px) saturate(var(--glass-sat));
   padding: 8px 16px;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-top: 1.5px solid rgba(255, 255, 255, 0.35);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--glass-border);
+  border-top: 1px solid var(--glass-specular);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .trending-refresh-dot {
@@ -75,14 +73,14 @@
   font-size: 14px;
   padding: 4px 8px;
   border-radius: 6px;
-  transition: all 0.2s;
+  transition: all 0.2s var(--ease);
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .trending-refresh-btn:hover {
-  background: rgba(0, 210, 255, 0.1);
+  background: rgba(255, 255, 255, 0.1);
   transform: rotate(180deg);
 }
 
@@ -95,7 +93,7 @@
   to { transform: rotate(360deg); }
 }
 
-/* Trending Categories */
+/* ─── Trending Liquid Glass Category Pills ─── */
 .trending-categories {
   display: flex;
   gap: 10px;
@@ -110,32 +108,38 @@
 }
 
 .trending-cat-btn {
-  background: var(--surface2);
-  border: 1px solid var(--surface3);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-top: 1px solid var(--glass-specular);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: var(--text2);
-  padding: 10px 20px;
-  border-radius: 30px;
+  padding: 9px 20px;
+  border-radius: var(--radius-full);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: all 0.2s var(--ease);
   white-space: nowrap;
-  font-family: 'DM Sans', sans-serif;
 }
 
 .trending-cat-btn:hover {
-  background: var(--surface3);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--glass-border-hover);
+  border-top-color: var(--glass-specular-bright);
+  color: #ffffff;
   transform: translateY(-2px);
 }
 
 .trending-cat-btn.active {
-  background-color: #ff4d4f;
-  color: #ffffff;
-  border-color: #ff4d4f;
+  background-color: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.35);
 }
 
-/* Trending Song List */
+/* ─── Trending Liquid Glass Track Rows ─── */
 .trending-list {
   display: flex;
   flex-direction: column;
@@ -148,27 +152,36 @@
   gap: 14px;
   padding: 12px 16px;
   align-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s var(--ease);
   position: relative;
+  border: 1px solid transparent;
 }
 
 .trending-row:hover {
-  background: rgba(255, 255, 255, 0.04);
-  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: var(--glass-border);
+  border-top-color: var(--glass-specular);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.25);
+  transform: translateX(3px);
 }
 
 .trending-row.active {
-  background: rgba(0, 210, 255, 0.06);
-  border-left: 3px solid var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 /* Rank Badge */
 .trending-rank {
   font-size: 18px;
   font-weight: 800;
-  font-family: 'Syne', sans-serif;
   text-align: center;
   color: var(--text3);
   position: relative;
@@ -176,19 +189,16 @@
 
 .trending-row:nth-child(1) .trending-rank {
   color: #ffd700;
-  text-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
   font-size: 22px;
 }
 
 .trending-row:nth-child(2) .trending-rank {
   color: #c0c0c0;
-  text-shadow: 0 0 10px rgba(192, 192, 192, 0.3);
   font-size: 20px;
 }
 
 .trending-row:nth-child(3) .trending-rank {
   color: #cd7f32;
-  text-shadow: 0 0 10px rgba(205, 127, 50, 0.3);
   font-size: 20px;
 }
 
@@ -202,14 +212,15 @@
 .trending-thumb {
   width: 52px;
   height: 52px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   object-fit: cover;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--glass-border);
+  transition: transform 0.2s var(--ease);
 }
 
 .trending-row:hover .trending-thumb {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 /* Song info */
@@ -272,33 +283,34 @@
 }
 
 .trending-action-btn:hover {
-  color: var(--accent);
-  background: rgba(0, 210, 255, 0.1);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .trending-action-btn.liked i {
   color: #ff2d55;
 }
 
-/* Play All Button */
+/* ─── Play All Button ─── */
 .trending-play-all {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background-color: #ff4d4f;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #000000;
   border: none;
-  padding: 10px 24px;
+  padding: 11px 26px;
   border-radius: var(--radius-full);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.3);
+  transition: all 0.2s var(--ease);
 }
 
 .trending-play-all:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 30px rgba(255, 45, 85, 0.45);
+  transform: translateY(-2px) scale(1.02);
+  background-color: #f0f0f0;
 }
 
 .trending-play-all:active {
@@ -325,7 +337,7 @@
 .skeleton-title,
 .skeleton-artist,
 .skeleton-dur {
-  background: var(--surface2);
+  background: rgba(255, 255, 255, 0.08);
   animation: pulse-load 1.5s infinite ease-in-out;
   border-radius: 6px;
 }
@@ -366,11 +378,6 @@
   height: 14px;
   width: 40px;
   margin-left: auto;
-}
-
-@keyframes shimmer-load {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
 }
 
 /* Empty State */

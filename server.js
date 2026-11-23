@@ -192,7 +192,7 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       status: 'online',
       app: 'vmusic by vd',
-      version: '3.4.2',
+      version: '3.6.0',
       features: ['ad-free-audio', 'streaming-proxy', 'lyrics', 'itunes-search', 'persistent-storage'],
       uptime: process.uptime()
     });
@@ -373,6 +373,72 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 8. Downloads Metadata API
+  if (pathname === '/api/downloads') {
+    const getFileSize = (file) => {
+      try {
+        const stats = fs.statSync(path.join(__dirname, file));
+        return stats.size;
+      } catch (e) {
+        return 0;
+      }
+    };
+
+    return sendJson(res, 200, {
+      app: "V Music by VD",
+      version: "3.6.0",
+      platforms: {
+        android: {
+          name: "Android (.apk)",
+          filename: "vmusicbyvd.apk",
+          url: "/vmusicbyvd.apk",
+          size: getFileSize("vmusicbyvd.apk"),
+          description: "Full Android package with background lockscreen playback & notification controls."
+        },
+        windows: {
+          name: "Windows (.exe)",
+          filename: "vmusicbyvd.exe",
+          url: "/vmusicbyvd.exe",
+          size: getFileSize("vmusicbyvd.exe"),
+          description: "Lossless studio player for Windows 10/11 with media key overlays."
+        },
+        macos: {
+          name: "macOS (.zip)",
+          filename: "vmusicbyvd-mac.zip",
+          url: "/vmusicbyvd-mac.zip",
+          size: getFileSize("vmusicbyvd-mac.zip"),
+          description: "Universal desktop build for macOS (Intel & Apple Silicon)."
+        },
+        ios: {
+          name: "iOS (PWA Web App)",
+          url: "/#ios-install",
+          type: "pwa",
+          description: "Install directly from Safari: Tap Share -> 'Add to Home Screen'."
+        },
+        web: {
+          name: "Web Player (All Devices)",
+          url: "/",
+          type: "web",
+          description: "Instant architectural smoked Liquid Glass streaming in any modern browser."
+        }
+      }
+    });
+  }
+
+  // Quick download redirect aliases
+  if (pathname === '/download/windows') {
+    res.writeHead(302, { 'Location': '/vmusicbyvd.exe' });
+    return res.end();
+  }
+  if (pathname === '/download/android') {
+    res.writeHead(302, { 'Location': '/vmusicbyvd.apk' });
+    return res.end();
+  }
+  if (pathname === '/download/macos' || pathname === '/download/mac') {
+    res.writeHead(302, { 'Location': '/vmusicbyvd-mac.zip' });
+    return res.end();
+  }
+
   // ─── Static File Serving ───
   let safePath = pathname === '/' ? '/index.html' : pathname;
   let filePath = path.join(__dirname, safePath);
@@ -383,7 +449,7 @@ const server = http.createServer(async (req, res) => {
     return res.end('Forbidden');
   }
 
-  // Fallback to index.html for SPA routes
+  // Fallback to index.html for SPA routes (if file doesn't exist and not an API call)
   if (!fs.existsSync(filePath)) {
     filePath = path.join(__dirname, 'index.html');
   }
@@ -401,10 +467,33 @@ const server = http.createServer(async (req, res) => {
     '.ico': 'image/x-icon',
     '.mp3': 'audio/mpeg',
     '.wav': 'audio/wav',
-    '.ogg': 'audio/ogg'
+    '.ogg': 'audio/ogg',
+    '.apk': 'application/vnd.android.package-archive',
+    '.exe': 'application/vnd.microsoft.portable-executable',
+    '.dmg': 'application/x-apple-diskimage',
+    '.zip': 'application/zip'
   };
 
   const contentType = mimeTypes[ext] || 'application/octet-stream';
+  const isBinaryDownload = ['.apk', '.exe', '.dmg', '.zip'].includes(ext);
+
+  if (isBinaryDownload) {
+    try {
+      const stat = fs.statSync(filePath);
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': stat.size,
+        'Content-Disposition': `attachment; filename="${path.basename(filePath)}"`,
+        'Accept-Ranges': 'bytes',
+        'Access-Control-Allow-Origin': '*'
+      });
+      const stream = fs.createReadStream(filePath);
+      return stream.pipe(res);
+    } catch (e) {
+      res.writeHead(404);
+      return res.end('File not found');
+    }
+  }
 
   fs.readFile(filePath, (err, content) => {
     if (err) {

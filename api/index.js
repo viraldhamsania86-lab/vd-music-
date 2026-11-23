@@ -144,7 +144,50 @@ module.exports = async (req, res) => {
       status: 'online',
       platform: 'Vercel Serverless',
       app: 'vmusic by vd',
-      version: '3.4.2'
+      version: '3.6.0'
+    });
+  }
+
+  // Downloads Metadata
+  if (pathname.includes('/downloads')) {
+    return sendJson(res, 200, {
+      app: "V Music by VD",
+      version: "3.6.0",
+      platforms: {
+        android: {
+          name: "Android (.apk)",
+          filename: "vmusicbyvd.apk",
+          url: "/vmusicbyvd.apk",
+          size: 31532698,
+          description: "Full Android package with background lockscreen playback & notification controls."
+        },
+        windows: {
+          name: "Windows (.exe)",
+          filename: "vmusicbyvd.exe",
+          url: "/vmusicbyvd.exe",
+          size: 94358170,
+          description: "Lossless studio player for Windows 10/11 with media key overlays."
+        },
+        macos: {
+          name: "macOS (.zip)",
+          filename: "vmusicbyvd-mac.zip",
+          url: "/vmusicbyvd-mac.zip",
+          size: 197274520,
+          description: "Universal desktop build for macOS (Intel & Apple Silicon)."
+        },
+        ios: {
+          name: "iOS (PWA Web App)",
+          url: "/#ios-install",
+          type: "pwa",
+          description: "Install directly from Safari: Tap Share -> 'Add to Home Screen'."
+        },
+        web: {
+          name: "Web Player (All Devices)",
+          url: "/",
+          type: "web",
+          description: "Instant architectural smoked Liquid Glass streaming in any modern browser."
+        }
+      }
     });
   }
 

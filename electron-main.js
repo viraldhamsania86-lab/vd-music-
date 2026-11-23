@@ -168,6 +168,7 @@ function createWindow() {
 
   // macOS window with hiddenInset transparent titlebar, traffic lights, and native vibrancy
   const windowConfig = {
+    title: 'V Music by VD',
     width: 1280,
     height: 850,
     minWidth: 1000,

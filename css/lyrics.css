@@ -1,18 +1,20 @@
-/* ============================================
-   Lyrics — Human-Built Clean Design
-   No Gradients • High Readability
-   ============================================ */
+/* ==========================================================================
+   Lyrics — Apple Liquid Glass Architecture
+   Translucent Materials • Refraction Optics • Zero Color Gradients
+   ========================================================================== */
 
 .lyrics-overlay {
   position: fixed;
   inset: 0;
-  background-color: #0c0d12;
+  background: var(--glass-modal);
+  backdrop-filter: blur(48px) saturate(200%);
+  -webkit-backdrop-filter: blur(48px) saturate(200%);
   z-index: 1000;
   display: flex;
   flex-direction: column;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.28s var(--ease);
 }
 
 .lyrics-overlay.active {
@@ -29,8 +31,11 @@
   align-items: center;
   justify-content: space-between;
   padding: max(20px, calc(env(safe-area-inset-top, 0px) + 8px)) 32px 16px;
-  border-bottom: 1px solid var(--border);
-  background-color: #11131a;
+  border-bottom: 1px solid var(--glass-border);
+  background: rgba(13, 17, 26, 0.76);
+  backdrop-filter: blur(28px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(28px) saturate(var(--glass-sat));
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 .lyrics-song-info {
@@ -41,11 +46,12 @@
 }
 
 .lyrics-song-art {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: var(--radius-sm);
   object-fit: cover;
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
 .lyrics-song-meta {
@@ -71,21 +77,25 @@
 }
 
 .lyrics-close-btn {
-  background-color: #1a1d27;
-  border: 1px solid var(--border-light);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-top: 1px solid var(--glass-specular);
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  color: var(--text);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: all 0.2s var(--ease);
 }
 
 .lyrics-close-btn:hover {
-  background-color: #242936;
+  background: rgba(255, 255, 255, 0.16);
+  transform: scale(1.08);
 }
 
 .lyrics-body {
@@ -110,30 +120,35 @@
   font-size: clamp(1.3rem, 2.6vw, 1.85rem);
   font-weight: 700;
   line-height: 1.4;
-  color: #4b5161;
+  color: #555c6e;
   text-align: left;
   cursor: pointer;
-  transition: color 0.2s ease;
-  padding: 6px 12px;
-  border-radius: 6px;
+  transition: all 0.25s var(--ease);
+  padding: 8px 16px;
+  border-radius: var(--radius);
   user-select: none;
 }
 
 .lyric-line:hover {
-  color: #9ea4b5;
-  background-color: #141720;
+  color: #b0b7c9;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .lyric-line.active {
   color: #ffffff;
   font-size: clamp(1.5rem, 3vw, 2.1rem);
   font-weight: 800;
-  background-color: #161922;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   border-left: 3px solid var(--accent);
 }
 
 .lyric-line.past {
-  color: #656b7d;
+  color: #71788a;
 }
 
 .lyrics-plain {
