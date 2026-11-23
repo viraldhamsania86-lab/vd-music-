@@ -39,6 +39,12 @@ const FIREBASE_CONFIG = {
   measurementId: getStoredConfig('VMUSIC_FIREBASE_MEASUREMENT_ID', "G-EQMM1PPYMX")
 };
 
+// 5. Genius API Configuration (for Lyrics & Song Metadata Fallback)
+// Obtain at: https://genius.com/api-clients
+const GENIUS_CLIENT_ID = getStoredConfig('VMUSIC_GENIUS_CLIENT_ID', 'E1N1Aut_Zmvo__w0Hh4ICOUux-uqUMHrNM2AKghdgmdxviwynJlPNA-SF5yVbb7e');
+const GENIUS_CLIENT_SECRET = getStoredConfig('VMUSIC_GENIUS_CLIENT_SECRET', 'BKpgIx8hnG_FbnZNdgzlfqDrgrc1X_ikfojvEuXlomH5Svy7njtsP-IoOE28rX98WihwHnwnlOVSqgwoQkoo-Q');
+const GENIUS_ACCESS_TOKEN = getStoredConfig('VMUSIC_GENIUS_ACCESS_TOKEN', '0-K4xbMFx9GhebvtIP6zvx14fmcXf1L9XeCBbNznQ6YMiPzMTYfOQYx6ucIhwdVR');
+
 const PIPED_INSTANCES = [
   'https://pipedapi.kavin.rocks',
   'https://piped-api.garudalinux.org',
@@ -55,3 +61,18 @@ const STORAGE_KEYS = {
   liked: 'vmusic_liked',
   playlists: 'vmusic_playlists'
 };
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    GOOGLE_CLIENT_ID,
+    YT_API_KEY,
+    RAPID_API_KEY,
+    FIREBASE_CONFIG,
+    GENIUS_CLIENT_ID,
+    GENIUS_CLIENT_SECRET,
+    GENIUS_ACCESS_TOKEN,
+    PIPED_INSTANCES,
+    INVIDIOUS_INSTANCES,
+    STORAGE_KEYS
+  };
+}

@@ -52,6 +52,130 @@
     { term: 'mega mix', regex: /\b(mega\s*mix|megamix)\b/i }
   ];
 
+  // Official Record Labels for positive scoring boost
+  const OFFICIAL_LABELS = [
+    't-series', 'tseries', 'sony music', 'zee music', 'yrf', 'vevo',
+    'saregama', 'tips official', 'tips music', 'speed records', 'eros now',
+    'aditya music', 'universal music', 'warner music'
+  ];
+
+  // Official track media keywords for positive scoring boost
+  const OFFICIAL_KEYWORDS = [
+    'official video', 'official music video', 'official audio',
+    'original soundtrack', 'ost', 'official song'
+  ];
+
+  // Strong negative penalty terms (-100 each)
+  const PENALTY_KEYWORDS = [
+    'cover', 'cover by', 'slowed', 'reverb', 'remix', 'mashup',
+    'status', 'ringtone', 'nightcore', 'speed up', 'sped up', 'tiktok', '8d audio',
+    'fan made', '1 hour loop'
+  ];
+
+  /**
+   * Calculate original score for search ranking.
+   * Gives high positive boost (+80 to +120) for official record labels (T-Series, Sony, Zee, etc.)
+   * and official video/audio/OST keywords (+50), and strong negative penalty (-100) for
+   * covers, slowed, reverb, remix, mashup, status, ringtone, nightcore, tiktok, etc.
+   *
+   * @param {object} item - Track or search result item
+   * @returns {number} Score (higher = more likely official original release)
+   */
+  function calculateOriginalScore(item) {
+    if (!item || typeof item !== 'object') return -999;
+
+    let score = 0;
+    const title = (item.title || '').toString().toLowerCase();
+    const artist = (item.artist || '').toString().toLowerCase();
+    const album = (item.album || item.collectionName || '').toString().toLowerCase();
+    const channelTitle = (item.channelTitle || item.channel || '').toString().toLowerCase();
+    const label = (item.label || item.recordLabel || '').toString().toLowerCase();
+    const description = (item.description || '').toString().toLowerCase();
+
+    const targetText = `${title} ${artist} ${album} ${channelTitle} ${label}`;
+
+    // 1. High positive boost for official record labels
+    for (const recordLabel of OFFICIAL_LABELS) {
+      if (channelTitle.includes(recordLabel) || label.includes(recordLabel)) {
+        score += 120;
+        break;
+      } else if (artist.includes(recordLabel) || title.includes(recordLabel) || description.includes(recordLabel)) {
+        score += 80;
+        break;
+      }
+    }
+
+    // 2. Boost for official media keywords
+    for (const kw of OFFICIAL_KEYWORDS) {
+      if (title.includes(kw) || description.includes(kw)) {
+        score += 50;
+        break;
+      }
+    }
+
+    // 3. VEVO / Official badge
+    if (channelTitle.includes('vevo') || channelTitle.includes('official') || item.isOfficial) {
+      score += 40;
+    }
+
+    // 4. Strong negative penalty (-100) for covers, fake edits, unofficial uploads
+    for (const pen of PENALTY_KEYWORDS) {
+      const reg = new RegExp(`(^|[^a-z0-9])${pen.replace('+', '\\+')}([^a-z0-9]|$)`, 'i');
+      if (reg.test(targetText)) {
+        score -= 100;
+      }
+    }
+
+    // 5. Short clip penalty
+    const dur = Number(item.durationSec !== undefined ? item.durationSec : (item.duration || 0));
+    if (dur > 0 && dur < 90) {
+      score -= 80;
+    }
+
+    return score;
+  }
+
+  /**
+   * Rank search results placing official originals first.
+   * When originalOnly=true, filters out covers and fake edits completely.
+   *
+   * @param {Array<object>} results
+   * @param {boolean} [originalOnly=false]
+   * @returns {Array<object>}
+   */
+  function rankSearchResults(results, originalOnly = false) {
+    if (!Array.isArray(results)) return [];
+
+    const scored = results.map(item => {
+      const score = calculateOriginalScore(item);
+      const authentic = isAuthenticTrack(item);
+      return { item, score, authentic };
+    });
+
+    let filtered = scored;
+
+    if (originalOnly) {
+      filtered = scored.filter(({ item, score, authentic }) => {
+        if (score < 0) return false;
+        if (!authentic.allowed && authentic.badge !== '20m+ Mix') return false;
+        const t = (item.title || '').toLowerCase();
+        for (const pen of PENALTY_KEYWORDS) {
+          const reg = new RegExp(`(^|[^a-z0-9])${pen.replace('+', '\\+')}([^a-z0-9]|$)`, 'i');
+          if (reg.test(t)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Sort descending by score
+    filtered.sort((a, b) => b.score - a.score);
+
+    return filtered.map(({ item, score }) => {
+      item.originalScore = score;
+      return item;
+    });
+  }
+
   /**
    * Determine if a single track is authentic and allowed.
    *
@@ -184,6 +308,11 @@
   return {
     isAuthenticTrack,
     filterAuthenticTracks,
+    calculateOriginalScore,
+    rankSearchResults,
+    OFFICIAL_LABELS,
+    OFFICIAL_KEYWORDS,
+    PENALTY_KEYWORDS,
     FAKE_EDIT_PATTERNS,
     COMPILATION_PATTERNS
   };

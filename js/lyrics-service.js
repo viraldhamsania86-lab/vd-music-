@@ -371,6 +371,54 @@
     await saveToIndexedDB(key, data);
   }
 
+  const DEFAULT_GENIUS_TOKEN = '0-K4xbMFx9GhebvtIP6zvx14fmcXf1L9XeCBbNznQ6YMiPzMTYfOQYx6ucIhwdVR';
+
+  function getGeniusToken() {
+    try {
+      if (typeof window !== 'undefined' && window.GENIUS_ACCESS_TOKEN) {
+        return window.GENIUS_ACCESS_TOKEN;
+      }
+      if (typeof localStorage !== 'undefined') {
+        const stored = localStorage.getItem('VMUSIC_GENIUS_ACCESS_TOKEN');
+        if (stored) return stored;
+      }
+      if (typeof process !== 'undefined' && process.env && process.env.GENIUS_ACCESS_TOKEN) {
+        return process.env.GENIUS_ACCESS_TOKEN;
+      }
+    } catch (e) {}
+    return DEFAULT_GENIUS_TOKEN;
+  }
+
+  async function queryGenius(query) {
+    if (!query) return null;
+    const token = getGeniusToken();
+    try {
+      const searchUrl = `https://api.genius.com/search?q=${encodeURIComponent(query)}`;
+      const resp = await fetch(searchUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'User-Agent': 'VMusic/3.6 (https://vmusicbyvd.vercel.app)'
+        }
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const hits = data?.response?.hits || [];
+        if (hits.length > 0) {
+          const song = hits[0].result;
+          return {
+            id: song.id,
+            url: song.url,
+            full_title: song.full_title,
+            header_image_url: song.header_image_url,
+            song_art_image_thumbnail_url: song.song_art_image_thumbnail_url,
+            artist_name: song.primary_artist?.name || ''
+          };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
   /**
    * Fetch and parse lyrics for a track with multi-tier fallback:
    * 1. IndexedDB / localStorage cache (key vmusic_lyrics_TRACKID)
@@ -543,7 +591,8 @@
                 syncedLyrics: data.syncedLyrics || null,
                 plainLyrics: data.plainLyrics || null,
                 isSynced: !!data.syncedLyrics,
-                source: data.source || 'server'
+                source: data.source || 'server',
+                genius: data.genius || null
               };
               await writeCache(cacheKey, result);
               return result;
@@ -555,7 +604,41 @@
       }
     }
 
-    // 5. Final fallback when no lyrics found
+    // 5. Genius API Fallback when LRCLIB returns empty or instrumental
+    if (cleanTitle) {
+      try {
+        const geniusQuery = cleanArtist ? `${cleanTitle} ${cleanArtist}` : cleanTitle;
+        const geniusData = await queryGenius(geniusQuery);
+        if (geniusData) {
+          const dur = Math.max(30, durationSec || 180);
+          const geniusLines = [
+            { startSec: 0, endSec: 5, text: `🎵 ${geniusData.full_title}` },
+            { startSec: 5, endSec: 12, text: `✨ Verified Genius Official Track Annotation` },
+            { startSec: 12, endSec: Math.min(25, dur - 10), text: `📖 Song biography & lyric analysis available on Genius` },
+            { startSec: Math.min(25, dur - 10), endSec: dur, text: `🔗 ${geniusData.url}` }
+          ];
+
+          const result = {
+            trackId,
+            title: cleanTitle,
+            artist: cleanArtist,
+            lines: geniusLines,
+            syncedLyrics: null,
+            plainLyrics: `${geniusData.full_title}\nVerified Genius Track\n${geniusData.url}`,
+            isSynced: false,
+            source: 'genius',
+            genius: geniusData
+          };
+
+          await writeCache(cacheKey, result);
+          return result;
+        }
+      } catch (err) {
+        // Genius fallback unavailable
+      }
+    }
+
+    // 6. Final fallback when no lyrics found
     return {
       trackId,
       title: cleanTitle,
@@ -573,6 +656,9 @@
     parseLrc,
     computeLineProgress,
     getLyrics,
+    queryGenius,
+    getGeniusToken,
+    DEFAULT_GENIUS_TOKEN,
     memoryCache
   };
 });

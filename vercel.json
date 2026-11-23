@@ -8,7 +8,7 @@
       "destination": "/api/index.js"
     },
     {
-      "source": "/((?!version\\.json|manifest\\.json|sw\\.js|css/|js/|assets/|api/|.*\\..*).*)",
+      "source": "/((?!version\\.json|manifest\\.json|sw\\.js|vmusicbyvd\\.apk|vmusicbyvd\\.exe|css/|js/|assets/|data/|api/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]

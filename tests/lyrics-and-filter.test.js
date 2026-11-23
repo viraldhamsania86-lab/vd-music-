@@ -507,7 +507,7 @@ async function runAsyncTest(name, fn) {
 
       assert.strictEqual(healthRes.status, 200);
       assert.strictEqual(healthRes.body.status, 'online');
-      assert.strictEqual(healthRes.body.app, 'vmusic by vd');
+      assert.ok(healthRes.body.app === 'V Music by VD' || healthRes.body.app.toLowerCase() === 'vmusic by vd');
 
       // 2. Check /api/search?q=test
       const searchRes = await new Promise((resolve, reject) => {

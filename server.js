@@ -9,6 +9,17 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
+// Serverless API handlers
+const apiHealth = require('./api/health');
+const apiSearch = require('./api/search');
+const apiTrending = require('./api/trending');
+const apiLyrics = require('./api/lyrics');
+const apiDownloads = require('./api/downloads');
+const apiLiked = require('./api/liked');
+const apiAi = require('./api/ai');
+const apiStream = require('./api/stream');
+const apiIndex = require('./api/index');
+
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 
@@ -125,48 +136,9 @@ function searchItunes(query, limit = 20) {
   });
 }
 
-// Helper: Fetch real lyrics from LRCLIB
+// Helper: Fetch real lyrics from LRCLIB with Genius API fallback
 function fetchLyrics(trackTitle, artistName) {
-  return new Promise((resolve) => {
-    const qTitle = encodeURIComponent(trackTitle);
-    const qArtist = encodeURIComponent(artistName);
-    const lrclibUrl = `https://lrclib.net/api/get?track_name=${qTitle}&artist_name=${qArtist}`;
-
-    https.get(lrclibUrl, { headers: { 'User-Agent': 'vmusicbyvd/3.4 (https://vd-music.app)' } }, (apiRes) => {
-      let data = '';
-      apiRes.on('data', chunk => data += chunk);
-      apiRes.on('end', () => {
-        try {
-          const parsed = JSON.parse(data);
-          if (parsed && (parsed.syncedLyrics || parsed.plainLyrics)) {
-            resolve({
-              title: trackTitle,
-              artist: artistName,
-              syncedLyrics: parsed.syncedLyrics || null,
-              plainLyrics: parsed.plainLyrics || parsed.syncedLyrics,
-              source: 'LRCLIB'
-            });
-            return;
-          }
-        } catch (e) {}
-        
-        // Fallback default lyrics description
-        resolve({
-          title: trackTitle,
-          artist: artistName,
-          plainLyrics: `[00:00.00] vmusic by vd • 100% Ad-Free Audio Stream\n[00:05.00] Track: ${trackTitle}\n[00:09.00] Artist: ${artistName}\n[00:15.00] Pure spatial frequency resonance active\n[00:25.00] Feel the Sound — Uninterrupted high-fidelity listening.`,
-          source: 'vmusic AI'
-        });
-      });
-    }).on('error', () => {
-      resolve({
-        title: trackTitle,
-        artist: artistName,
-        plainLyrics: `[00:00.00] vmusic by vd • 100% Ad-Free Audio Stream\n[00:05.00] Track: ${trackTitle}\n[00:09.00] Artist: ${artistName}\n[00:15.00] Enjoy ad-free listening.`,
-        source: 'vmusic fallback'
-      });
-    });
-  });
+  return apiLyrics.fetchLyrics(trackTitle, artistName);
 }
 
 // ─── HTTP Server ───
@@ -185,245 +157,16 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
-  // ─── API Routes ───
-
-  // 1. Health check
-  if (pathname === '/api/health') {
-    return sendJson(res, 200, {
-      status: 'online',
-      app: 'vmusic by vd',
-      version: '3.6.0',
-      features: ['ad-free-audio', 'streaming-proxy', 'lyrics', 'itunes-search', 'persistent-storage'],
-      uptime: process.uptime()
-    });
-  }
-
-  // 2. Search API: Queries iTunes live API + local curated catalog
-  if (pathname === '/api/search') {
-    const q = (parsedUrl.query.q || '').trim();
-    const type = (parsedUrl.query.type || 'all').toLowerCase();
-
-    if (!q) {
-      return sendJson(res, 200, { results: ALL_TRACKS.slice(0, 10), query: '' });
-    }
-
-    // Local matches
-    const localMatches = ALL_TRACKS.filter(t => 
-      t.title.toLowerCase().includes(q.toLowerCase()) || 
-      t.artist.toLowerCase().includes(q.toLowerCase()) || 
-      t.genre.toLowerCase().includes(q.toLowerCase())
-    );
-
-    // Remote iTunes matches
-    const remoteMatches = await searchItunes(q, 15);
-
-    // Merge without duplicates
-    const combined = [...localMatches];
-    remoteMatches.forEach(item => {
-      if (!combined.some(c => c.title.toLowerCase() === item.title.toLowerCase())) {
-        combined.push(item);
-      }
-    });
-
-    return sendJson(res, 200, {
-      query: q,
-      count: combined.length,
-      results: combined
-    });
-  }
-
-  // 3. Trending & Category Tracks API
-  if (pathname === '/api/trending') {
-    const category = (parsedUrl.query.category || 'all').toLowerCase();
-    let results = [];
-
-    if (category === 'all') {
-      results = ALL_TRACKS;
-    } else if (CURATED_CATALOG[category]) {
-      results = CURATED_CATALOG[category];
-    } else {
-      results = ALL_TRACKS.filter(t => t.genre === category || t.title.toLowerCase().includes(category));
-      if (results.length === 0) results = CURATED_CATALOG.trending;
-    }
-
-    return sendJson(res, 200, {
-      category,
-      results
-    });
-  }
-
-  // 4. Audio Stream Proxy (bypasses CORS & handles Range Requests for smooth scrubbing)
-  if (pathname === '/api/stream') {
-    const audioTargetUrl = parsedUrl.query.url;
-    if (!audioTargetUrl) {
-      return sendJson(res, 400, { error: 'Missing ?url= parameter' });
-    }
-
-    try {
-      const parsedAudioUrl = url.parse(audioTargetUrl);
-      const isHttps = parsedAudioUrl.protocol === 'https:';
-      const client = isHttps ? https : http;
-
-      const proxyReq = client.request(audioTargetUrl, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          ...(req.headers.range ? { 'Range': req.headers.range } : {})
-        }
-      }, (proxyRes) => {
-        res.writeHead(proxyRes.statusCode, {
-          'Content-Type': proxyRes.headers['content-type'] || 'audio/mpeg',
-          'Content-Length': proxyRes.headers['content-length'] || '',
-          'Content-Range': proxyRes.headers['content-range'] || '',
-          'Accept-Ranges': 'bytes',
-          'Access-Control-Allow-Origin': '*',
-          'Cache-Control': 'public, max-age=86400'
-        });
-        proxyRes.pipe(res);
-      });
-
-      proxyReq.on('error', (err) => {
-        console.error('Audio Proxy Error:', err.message);
-        if (!res.headersSent) {
-          sendJson(res, 502, { error: 'Failed to stream audio source' });
-        }
-      });
-      proxyReq.end();
-      return;
-    } catch (e) {
-      return sendJson(res, 500, { error: 'Invalid audio streaming URL' });
-    }
-  }
-
-  // 5. Lyrics API (Real lyrics from LRCLIB)
-  if (pathname === '/api/lyrics') {
-    const title = parsedUrl.query.title || '';
-    const artist = parsedUrl.query.artist || '';
-    if (!title) {
-      return sendJson(res, 400, { error: 'Missing title parameter' });
-    }
-    const lyricsData = await fetchLyrics(title, artist);
-    return sendJson(res, 200, lyricsData);
-  }
-
-  // 6. Liked Songs Persistence API
-  if (pathname === '/api/liked') {
-    if (method === 'GET') {
-      try {
-        const data = JSON.parse(fs.readFileSync(LIKED_FILE, 'utf8'));
-        return sendJson(res, 200, { liked: data });
-      } catch (e) {
-        return sendJson(res, 200, { liked: [] });
-      }
-    }
-    if (method === 'POST') {
-      let body = '';
-      req.on('data', chunk => body += chunk);
-      req.on('end', () => {
-        try {
-          const { trackId, action } = JSON.parse(body);
-          let currentLiked = JSON.parse(fs.readFileSync(LIKED_FILE, 'utf8') || '[]');
-          if (action === 'add' && !currentLiked.includes(trackId)) {
-            currentLiked.push(trackId);
-          } else if (action === 'remove') {
-            currentLiked = currentLiked.filter(id => id !== trackId);
-          } else {
-            // Toggle
-            if (currentLiked.includes(trackId)) {
-              currentLiked = currentLiked.filter(id => id !== trackId);
-            } else {
-              currentLiked.push(trackId);
-            }
-          }
-          fs.writeFileSync(LIKED_FILE, JSON.stringify(currentLiked, null, 2));
-          return sendJson(res, 200, { success: true, liked: currentLiked });
-        } catch (e) {
-          return sendJson(res, 400, { error: 'Invalid payload' });
-        }
-      });
-      return;
-    }
-  }
-
-  // 7. AI Composer Endpoint
-  if (pathname === '/api/ai/compose' && method === 'POST') {
-    let body = '';
-    req.on('data', chunk => body += chunk);
-    req.on('end', () => {
-      try {
-        const { prompt } = JSON.parse(body || '{}');
-        const queryText = (prompt || 'Acoustic Melody').toLowerCase();
-        const baseFreqs = [220, 261.6, 293.7, 329.6, 392, 440];
-        const chosenFreq = baseFreqs[Math.floor(Math.random() * baseFreqs.length)];
-
-        return sendJson(res, 200, {
-          title: prompt ? (prompt.charAt(0).toUpperCase() + prompt.slice(1)) : 'Acoustic Resonance',
-          artist: 'vmusic AI Lab',
-          formula: '432Hz Spatial Golden Ratio Tuning',
-          baseFreq: chosenFreq,
-          harmonics: [chosenFreq, chosenFreq * 1.25, chosenFreq * 1.5],
-          duration: 215,
-          explanation: `Synthesized acoustic harmonic structure with spatial audio balance tuned for ad-free listening.`,
-          streamUrl: "https://actions.google.com/sounds/v1/water/rain_heavy.ogg",
-          cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=450&auto=format&fit=crop&q=80"
-        });
-      } catch (e) {
-        return sendJson(res, 400, { error: 'Invalid request' });
-      }
-    });
-    return;
-  }
-
-  // 8. Downloads Metadata API
-  if (pathname === '/api/downloads') {
-    const getFileSize = (file) => {
-      try {
-        const stats = fs.statSync(path.join(__dirname, file));
-        return stats.size;
-      } catch (e) {
-        return 0;
-      }
-    };
-
-    return sendJson(res, 200, {
-      app: "V Music by VD",
-      version: "3.6.0",
-      platforms: {
-        android: {
-          name: "Android (.apk)",
-          filename: "vmusicbyvd.apk",
-          url: "/vmusicbyvd.apk",
-          size: getFileSize("vmusicbyvd.apk"),
-          description: "Full Android package with background lockscreen playback & notification controls."
-        },
-        windows: {
-          name: "Windows (.exe)",
-          filename: "vmusicbyvd.exe",
-          url: "/vmusicbyvd.exe",
-          size: getFileSize("vmusicbyvd.exe"),
-          description: "Lossless studio player for Windows 10/11 with media key overlays."
-        },
-        macos: {
-          name: "macOS (.zip)",
-          filename: "vmusicbyvd-mac.zip",
-          url: "/vmusicbyvd-mac.zip",
-          size: getFileSize("vmusicbyvd-mac.zip"),
-          description: "Universal desktop build for macOS (Intel & Apple Silicon)."
-        },
-        ios: {
-          name: "iOS (PWA Web App)",
-          url: "/#ios-install",
-          type: "pwa",
-          description: "Install directly from Safari: Tap Share -> 'Add to Home Screen'."
-        },
-        web: {
-          name: "Web Player (All Devices)",
-          url: "/",
-          type: "web",
-          description: "Instant architectural smoked Liquid Glass streaming in any modern browser."
-        }
-      }
-    });
-  }
+  // ─── API Routes (Dispatched directly to serverless handlers) ───
+  if (pathname === '/api/health') return apiHealth(req, res);
+  if (pathname === '/api/search') return apiSearch(req, res);
+  if (pathname === '/api/trending') return apiTrending(req, res);
+  if (pathname === '/api/lyrics') return apiLyrics(req, res);
+  if (pathname === '/api/downloads') return apiDownloads(req, res);
+  if (pathname === '/api/liked') return apiLiked(req, res);
+  if (pathname === '/api/ai') return apiAi(req, res);
+  if (pathname === '/api/stream') return apiStream(req, res);
+  if (pathname === '/api' || pathname === '/api/') return apiIndex(req, res);
 
   // Quick download redirect aliases
   if (pathname === '/download/windows') {

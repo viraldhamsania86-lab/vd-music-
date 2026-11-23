@@ -4,10 +4,23 @@
     "ignore": [
       "firebase.json",
       "**/.*",
+      ".*/**",
+      "node_modules/**",
       "**/node_modules/**",
       "dist/**",
       "dist_build/**",
+      "build/**",
       "sc proj/**",
+      "VMusic-Android/**",
+      "claude_code_docs/**",
+      "tests/**",
+      "scratch/**",
+      "lyrics imp/**",
+      "ideajuice/**",
+      "game/**",
+      "Design4Cloud/**",
+      "design4claude/**",
+      "vd 2/**",
       "*.exe",
       "**/*.exe",
       "*.apk",
@@ -15,13 +28,39 @@
       "*.zip",
       "**/*.zip",
       "*.mp4",
+      "**/*.mp4",
+      "*.py",
+      "*.md",
       "**/*.dll",
       "**/*.bat",
       "**/*.cmd",
       "**/*.sh",
       "**/*.ps1",
-      "VMusic-Android/**",
-      "claude_code_docs/**"
+      "*.backup.html",
+      "demoni.html",
+      "design.html",
+      "login_preview.html",
+      "server.js",
+      "package*.json",
+      "Makefile",
+      "LICENSE"
+    ],
+    "redirects": [
+      {
+        "source": "/vmusicbyvd.apk",
+        "destination": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
+        "type": 302
+      },
+      {
+        "source": "/vmusicbyvd.exe",
+        "destination": "https://vmusicbyvd.vercel.app/vmusicbyvd.exe",
+        "type": 302
+      },
+      {
+        "source": "/vmusicbyvd-mac.zip",
+        "destination": "https://vmusicbyvd.vercel.app/vmusicbyvd-mac.zip",
+        "type": 302
+      }
     ],
     "rewrites": [
       {
