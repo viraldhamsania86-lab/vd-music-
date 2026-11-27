@@ -1,7 +1,7 @@
-/* ==========================================================================
-   Topbar — Apple Liquid Glass Architecture
-   Translucent Materials • Refraction Pills • Zero Color Gradients
-   ========================================================================== */
+/* ============================================
+   Topbar — Human-Built Clean Design
+   No Gradients • Authentic Controls
+   ============================================ */
 
 .history-btns {
   display: flex;
@@ -13,31 +13,25 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-top: 1px solid var(--glass-specular);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  background-color: #181b24;
+  border: 1px solid var(--border-light);
   color: #ffffff;
   padding: 7px 14px;
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s var(--ease);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   user-select: none;
 }
 
 .music-cord-back-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: var(--glass-border-hover);
-  border-top-color: var(--glass-specular-bright);
-  transform: translateY(-1px);
+  background-color: #212532;
+  border-color: var(--border-hover);
 }
 
 .music-cord-back-btn:active {
-  transform: scale(0.97);
+  background-color: #151720;
 }
 
 .music-cord-back-btn .cord-plug {
@@ -55,57 +49,40 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-top: 1px solid var(--glass-specular);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background-color: #181b24;
   color: var(--text2);
+  border: 1px solid var(--border-light);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s var(--ease);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .btn-circle:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-  border-color: var(--glass-border-hover);
-  border-top-color: var(--glass-specular-bright);
+  background-color: #212532;
 }
 
-.btn-circle:active {
-  transform: scale(0.94);
-}
-
-/* ─── Translucent Liquid Glass Search Bar ─── */
+/* Clean Solid Search Bar */
 .search-bar {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(24px) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(24px) saturate(var(--glass-sat));
+  background-color: #161821;
   padding: 6px 14px;
   border-radius: var(--radius-full);
   width: 420px;
   max-width: 100%;
   gap: 10px;
   position: relative;
-  border: 1px solid var(--glass-border);
-  border-top: 1px solid var(--glass-specular);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-light);
   box-sizing: border-box;
   height: 40px;
-  transition: all 0.25s var(--ease);
 }
 
 .search-bar:focus-within {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.25);
-  border-top-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.4);
+  border-color: var(--accent);
+  background-color: #1a1d27;
 }
 
 .search-icon-left {
@@ -113,11 +90,10 @@
   font-size: 14px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: color 0.15s ease;
 }
 
 .search-icon-left:hover {
-  color: #ffffff;
+  color: var(--text);
 }
 
 #search-input {
@@ -148,17 +124,11 @@
   flex-shrink: 0;
   cursor: pointer;
   border: none;
-  box-shadow: 0 2px 8px rgba(29, 185, 84, 0.4);
-  transition: all 0.2s var(--ease);
+  transition: background-color 0.15s ease;
 }
 
 .search-btn:hover {
   background-color: var(--accent-hover);
-  transform: scale(1.08);
-}
-
-.search-btn:active {
-  transform: scale(0.95);
 }
 
 .search-btn i {
@@ -166,19 +136,16 @@
   color: #000000;
 }
 
-/* ─── Translucent Liquid Glass Search Dropdown ─── */
+/* Search Dropdown */
 .search-dropdown {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: var(--glass-modal);
-  backdrop-filter: blur(36px) saturate(200%);
-  -webkit-backdrop-filter: blur(36px) saturate(200%);
-  border: 1px solid var(--glass-border);
-  border-top: 1px solid var(--glass-specular);
+  background-color: #181b24;
+  border: 1px solid var(--border-light);
   border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow-lg);
   z-index: 1000;
   display: none;
   flex-direction: column;
@@ -196,7 +163,7 @@
   letter-spacing: 0.8px;
   color: var(--text3);
   font-weight: 700;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
 }
 
 .search-dropdown-clear {
@@ -218,13 +185,13 @@
   justify-content: space-between;
   padding: 9px 14px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color 0.15s ease;
   font-size: 13px;
   color: var(--text2);
 }
 
 .search-dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background-color: #212532;
   color: #ffffff;
 }
 
@@ -260,7 +227,7 @@
   color: #ff4d4f;
 }
 
-/* ─── Right Action Glass Pills ─── */
+/* Right Actions */
 .topbar-right-actions {
   display: flex;
   align-items: center;
@@ -272,12 +239,8 @@
   height: 36px;
   padding: 0 14px 0 10px;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-top: 1px solid var(--glass-specular);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background-color: #181b24;
+  border: 1px solid var(--border-light);
   color: var(--text);
   cursor: pointer;
   display: inline-flex;
@@ -286,14 +249,11 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  transition: all 0.2s var(--ease);
+  transition: background-color 0.15s ease;
 }
 
 .vibe-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: var(--glass-border-hover);
-  border-top-color: var(--glass-specular-bright);
-  transform: translateY(-1px);
+  background-color: #212532;
 }
 
 .vibe-globe-icon {
@@ -310,26 +270,19 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-top: 1px solid var(--glass-specular);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background-color: #242836;
   color: #ffffff;
   font-weight: 700;
   font-size: 13px;
   flex-shrink: 0;
+  border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s var(--ease);
+  transition: background-color 0.15s ease;
 }
 
 .user-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: var(--glass-border-hover);
-  border-top-color: var(--glass-specular-bright);
-  transform: scale(1.05);
+  background-color: #303548;
 }

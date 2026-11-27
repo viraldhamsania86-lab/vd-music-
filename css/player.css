@@ -1,23 +1,20 @@
-/* ==========================================================================
-   Player — Apple Liquid Glass Architecture
-   Translucent Materials • Precision Optics • Zero Color Gradients
-   ========================================================================== */
+/* ============================================
+   Player — Human-Built Clean Design
+   No Gradients • Authentic Controls
+   ============================================ */
 
 .player {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  background: var(--glass-player);
-  backdrop-filter: blur(var(--glass-blur-heavy)) saturate(200%);
-  -webkit-backdrop-filter: blur(var(--glass-blur-heavy)) saturate(200%);
-  border-top: 1px solid var(--glass-specular);
-  box-shadow: var(--glass-shadow-player);
+  background-color: #12141b;
+  border-top: 1px solid var(--border);
   position: relative;
   box-sizing: border-box;
 }
 
-/* ─── Left Track Info ─── */
+/* Left Track Info */
 .player-track {
   display: flex;
   align-items: center;
@@ -29,21 +26,15 @@
   cursor: pointer;
   border-radius: var(--radius-sm);
   padding: 4px;
-  transition: opacity 0.2s ease;
-}
-
-.player-track:hover {
-  opacity: 0.9;
 }
 
 #player-art {
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
   border-radius: var(--radius-sm);
   object-fit: cover;
-  background-color: var(--glass-surface);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background-color: var(--surface2);
+  border: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -81,7 +72,7 @@
   text-decoration: underline;
 }
 
-/* ─── Transport Controls (Center) ─── */
+/* Transport Controls (Center) */
 .player-controls {
   display: flex;
   flex-direction: column;
@@ -99,8 +90,8 @@
 }
 
 .btn-play {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background-color: #ffffff;
   color: #000000;
@@ -109,17 +100,16 @@
   justify-content: center;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  transition: transform 0.15s var(--ease), background-color 0.15s ease;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 .btn-play:hover {
-  transform: scale(1.08);
-  background-color: #f0f0f0;
+  transform: scale(1.06);
+  background-color: #e5e5e5;
 }
 
 .btn-play:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 
 .btn-play i {
@@ -143,23 +133,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .btn-icon:hover {
   color: #ffffff;
-  transform: scale(1.1);
-}
-
-.btn-icon:active {
-  transform: scale(0.92);
 }
 
 .btn-icon.active {
   color: var(--accent);
 }
 
-/* ─── Progress Scrub Bar (Liquid Glass Track) ─── */
+/* Progress Scrub Bar */
 .progress-container {
   display: flex;
   align-items: center;
@@ -185,8 +170,7 @@
   top: 50%;
   transform: translateY(-50%);
   height: 4px;
-  background-color: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
+  background-color: #2b303e;
   border-radius: 2px;
   pointer-events: none;
 }
@@ -197,7 +181,7 @@
   top: 50%;
   transform: translateY(-50%);
   height: 4px;
-  background-color: rgba(255, 255, 255, 0.28);
+  background-color: #3f475a;
   border-radius: 2px;
   width: 0%;
   pointer-events: none;
@@ -230,7 +214,6 @@
   height: 12px;
   background-color: #ffffff;
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
   opacity: 0;
   transition: opacity 0.15s ease;
 }
@@ -249,7 +232,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ─── Right Options / Volume ─── */
+/* Right Options / Volume */
 .player-options {
   display: flex;
   align-items: center;
@@ -275,7 +258,6 @@
   padding: 4px;
   display: flex;
   align-items: center;
-  transition: color 0.15s ease;
 }
 
 .volume-bar button:hover {
@@ -287,8 +269,7 @@
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
+  background: #2b303e;
   border-radius: 2px;
   outline: none;
 }
@@ -300,7 +281,6 @@
   height: 12px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 
@@ -313,22 +293,20 @@
   cursor: pointer;
 }
 
-/* ─── Full Screen Player Modal (Liquid Glass) ─── */
+/* Full Screen Player Modal (Clean Solid Dark) */
 .full-player {
   position: fixed;
   top: 100%;
   left: 0;
   width: 100%;
   height: 100%;
-  background: var(--glass-modal);
-  backdrop-filter: blur(48px) saturate(200%);
-  -webkit-backdrop-filter: blur(48px) saturate(200%);
+  background-color: #0c0d12;
   z-index: 2000;
   display: flex;
   flex-direction: column;
   padding: calc(var(--safe-top) + 24px) calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 24px);
   box-sizing: border-box;
-  transition: top 0.35s var(--spring);
+  transition: top 0.3s ease;
 }
 
 .full-player.active {
@@ -365,8 +343,8 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: var(--radius-md);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
-  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
 }
 
 .full-player-info-row {
@@ -419,8 +397,8 @@
 }
 
 .full-player-controls .btn-play.large {
-  width: 60px;
-  height: 60px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   background-color: #ffffff;
   color: #000000;
@@ -428,16 +406,10 @@
   justify-content: center;
   align-items: center;
   border: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-  transition: transform 0.15s var(--ease);
 }
 
 .full-player-controls .btn-play.large:hover {
-  transform: scale(1.08);
-}
-
-.full-player-controls .btn-play.large:active {
-  transform: scale(0.94);
+  background-color: #e5e5e5;
 }
 
 .full-player-controls .btn-play.large i {
@@ -451,7 +423,7 @@
   padding-bottom: calc(var(--safe-bottom) + 16px);
 }
 
-/* ─── Audio Waveform Equalizer ─── */
+/* Audio Waveform Equalizer (Solid Clean Bars) */
 .eq-wave {
   display: flex;
   align-items: flex-end;
@@ -464,26 +436,23 @@
 
 .eq-bar {
   width: 3px;
-  height: 100%;
   background-color: var(--accent);
   border-radius: 1px;
-  transform-origin: bottom;
-  will-change: transform;
   animation: eqBounce 1.2s infinite ease-in-out;
 }
 
-.eq-bar:nth-child(1) { transform: scaleY(0.6); animation-delay: 0.1s; }
-.eq-bar:nth-child(2) { transform: scaleY(0.95); animation-delay: 0.3s; }
-.eq-bar:nth-child(3) { transform: scaleY(0.4); animation-delay: 0.5s; }
-.eq-bar:nth-child(4) { transform: scaleY(0.8); animation-delay: 0.2s; }
+.eq-bar:nth-child(1) { height: 60%; animation-delay: 0.1s; }
+.eq-bar:nth-child(2) { height: 95%; animation-delay: 0.3s; }
+.eq-bar:nth-child(3) { height: 40%; animation-delay: 0.5s; }
+.eq-bar:nth-child(4) { height: 80%; animation-delay: 0.2s; }
 
 @keyframes eqBounce {
-  0%, 100% { transform: scaleY(0.25); }
-  50% { transform: scaleY(1); }
+  0%, 100% { height: 25%; }
+  50% { height: 100%; }
 }
 
 .eq-paused .eq-bar {
   animation-play-state: paused;
-  transform: scaleY(0.25) !important;
+  height: 25% !important;
   opacity: 0.4;
 }

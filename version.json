@@ -1,9 +1,9 @@
 {
-  "versionCode": 47,
-  "versionName": "3.6.1",
+  "versionCode": 48,
+  "versionName": "3.6.2",
   "majorUpdate": true,
   "releaseDate": "2026-11-27",
-  "releaseNotes": "Live Mobile Update: Fixed video playback engine, eliminated UI lag, and enabled 100% universal real-time synced lyrics for all Hindi, Punjabi, and International songs.",
+  "releaseNotes": "High-Performance Apple UI: Restored ultra-smooth 120fps Apple design, eliminated GPU blur lag on all mobile and web devices, with full universal lyrics and instant song playback.",
   "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
   "webUrl": "https://vmusicbyvd.vercel.app"
 }
