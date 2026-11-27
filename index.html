@@ -1152,6 +1152,18 @@
       flex-shrink: 0;
     }
 
+    .tag-official {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+
     .tag-filtered {
       font-size: 0.6rem;
       font-weight: 700;
@@ -1289,8 +1301,9 @@
       border-radius: 24px;
       grid-template-columns: repeat(5, 1fr);
       padding: 4px;
-      z-index: 95;
+      z-index: 999;
       pointer-events: auto;
+      touch-action: manipulation;
     }
 
     .mobile-tab {
@@ -2160,7 +2173,7 @@
 <body>
 
   <audio id="audioPlayer" preload="auto" playsinline style="display:none;"></audio>
-  <div id="yt-player-wrap" style="position:fixed; top:-9999px; left:-9999px; width:1px; height:1px; pointer-events:none;"><div id="yt-player"></div></div>
+  <div id="yt-player-wrap" style="position:fixed; bottom:0; right:0; width:1px; height:1px; opacity:0; pointer-events:none; z-index:-1;"><div id="yt-player"></div></div>
 
   <!-- FIRST LOGIN SCREEN: Rolling Disc + Glowing "V Music by VD" -->
   <div class="auth-screen" id="authScreen">
@@ -2245,7 +2258,9 @@
           <div class="nav-section-header"><span>Discover</span></div>
           <ul class="nav-list">
             <li><button class="nav-btn active" data-view="home" onclick="switchView('home')"><i data-lucide="home" style="width: 17px; height: 17px;"></i><span>Home</span></button></li>
+            <li><button class="nav-btn" data-view="search" onclick="switchView('search')"><i data-lucide="search" style="width: 17px; height: 17px;"></i><span>Search</span></button></li>
             <li><button class="nav-btn" data-view="explore" onclick="switchView('explore')"><i data-lucide="compass" style="width: 17px; height: 17px;"></i><span>Browse</span></button></li>
+            <li><button class="nav-btn" data-view="lyrics" onclick="openNowPlaying('lyrics')"><i data-lucide="message-square-quote" style="width: 17px; height: 17px;"></i><span>Lyrics</span></button></li>
             <li><button class="nav-btn" data-view="charts" onclick="switchView('charts')"><i data-lucide="trending-up" style="width: 17px; height: 17px;"></i><span>Top Charts</span></button></li>
             <li><button class="nav-btn" data-view="radio" onclick="switchView('radio')"><i data-lucide="radio" style="width: 17px; height: 17px;"></i><span>Radio</span></button></li>
           </ul>
@@ -3675,17 +3690,22 @@
     function renderTrackList(containerId, list) {
       const el = document.getElementById(containerId);
       if (!el) return;
-      if (!list.length) {
+      if (!list || !list.length) {
         el.innerHTML = `<div style="padding: 26px; text-align: center; color: var(--text-secondary); font-size: 0.86rem;">No matching studio tracks found.</div>`;
         return;
       }
       el.innerHTML = list.map((t, i) => {
-        const realIdx = tracks.findIndex((x) => x.id === t.id);
+        let realIdx = tracks.findIndex((x) => (t.id && x.id === t.id) || (t.videoId && (x.videoId === t.videoId || x.ytId === t.videoId)));
+        if (realIdx === -1) {
+          tracks.push(t);
+          realIdx = tracks.length - 1;
+        }
         const isCurrent = realIdx === currentTrackIndex;
         const auth = evaluateTrackAuthenticity(t);
+        const isOfficial = t.isOfficial || (t.originalScore && t.originalScore >= 100) || (t.artist && /t-series|sony|zee|yrf|vevo|saregama|tips/i.test(t.artist));
         const badgeHtml = !auth.allowed
           ? `<span class="tag-filtered">${auth.reason}</span>`
-          : (auth.badge === "20m+ Mix" ? `<span class="tag-longmix">20m+ Mix</span>` : ``);
+          : (isOfficial ? `<span class="tag-official">ORIGINAL</span>` : (auth.badge === "20m+ Mix" ? `<span class="tag-longmix">20m+ Mix</span>` : ``));
 
         return `
           <div class="track-row ${isCurrent ? "playing" : ""}" style="${!auth.allowed ? "opacity: 0.54;" : ""}" onclick="playTrack(${realIdx})">
@@ -3693,17 +3713,17 @@
               ${isCurrent ? `<div class="eq-mini ${isPlaying ? "" : "paused"}"><span></span><span></span><span></span></div>` : String(i + 1).padStart(2, "0")}
             </div>
             <div class="tr-main">
-              <img src="${t.cover}" alt="${t.title}" class="tr-thumb">
+              <img src="${t.cover || t.thumbnail || 'assets/icon.jpg'}" alt="${t.title}" class="tr-thumb" onerror="this.src='assets/icon.jpg'">
               <div class="tr-text">
                 <div class="tr-title"><span style="overflow:hidden;text-overflow:ellipsis;">${t.title}</span>${badgeHtml}</div>
                 <div class="tr-artist">${t.artist}</div>
               </div>
             </div>
-            <div class="tr-album">${t.album}</div>
+            <div class="tr-album">${t.album || 'Single'}</div>
             <button class="heart-btn ${t.liked ? "liked" : ""}" title="Favorite" onclick="event.stopPropagation(); toggleLike(${realIdx})">
               <i data-lucide="heart" style="width: 15px; height: 15px;"></i>
             </button>
-            <div class="tr-dur">${t.duration}</div>
+            <div class="tr-dur">${t.duration || '3:45'}</div>
           </div>
         `;
       }).join("");
@@ -4024,6 +4044,32 @@
        6. PLAYBACK, NAVIGATION & MODAL ACTIONS
        ======================================================================== */
     function playTrack(idx) {
+      if (typeof idx === "object" && idx !== null) {
+        let foundIdx = tracks.findIndex((x) => (idx.id && x.id === idx.id) || (idx.videoId && (x.videoId === idx.videoId || x.ytId === idx.videoId)));
+        if (foundIdx === -1) {
+          tracks.push(idx);
+          foundIdx = tracks.length - 1;
+        }
+        idx = foundIdx;
+      }
+      if (typeof idx === "string") {
+        let foundIdx = tracks.findIndex((x) => x.id === idx || x.videoId === idx || x.ytId === idx);
+        if (foundIdx === -1) {
+          tracks.push({
+            id: idx,
+            videoId: idx,
+            ytId: idx,
+            title: "Playing Track",
+            artist: "YouTube Music",
+            album: "Single",
+            cover: `https://i.ytimg.com/vi/${idx}/hqdefault.jpg`,
+            duration: "3:45",
+            durationSec: 225
+          });
+          foundIdx = tracks.length - 1;
+        }
+        idx = foundIdx;
+      }
       if (idx < 0 || idx >= tracks.length) return;
       currentTrackIndex = idx;
       currentSeconds = 0;
@@ -4035,15 +4081,32 @@
       const ytId = t.videoId || t.ytId;
 
       // Dual Playback Routing: YouTube iframe vs HTML5 Audio
-      if (ytId && isYtReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+      if (ytId) {
         currentPlaybackEngine = "youtube";
         if (audioPlayer) audioPlayer.pause();
-        try {
-          ytPlayer.loadVideoById(ytId);
-          ytPlayer.playVideo();
-          if (isMuted) ytPlayer.mute(); else { ytPlayer.unMute(); ytPlayer.setVolume(Math.round(volume * 100)); }
-        } catch (err) {
-          console.warn("YouTube play issue, fallback:", err);
+        const startYt = () => {
+          if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+            try {
+              ytPlayer.loadVideoById(ytId);
+              ytPlayer.playVideo();
+              if (isMuted) ytPlayer.mute(); else { ytPlayer.unMute(); ytPlayer.setVolume(Math.round(volume * 100)); }
+            } catch (err) {
+              console.warn("YouTube play issue, fallback:", err);
+            }
+          }
+        };
+
+        if (isYtReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+          startYt();
+        } else {
+          let attempts = 0;
+          const retryTimer = setInterval(() => {
+            attempts++;
+            if ((isYtReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") || attempts > 25) {
+              clearInterval(retryTimer);
+              startYt();
+            }
+          }, 200);
         }
       } else {
         currentPlaybackEngine = "audio";
@@ -4315,6 +4378,89 @@
     }
 
     let searchDebounceTimer = null;
+
+    async function queryMusicSearch(query, origOnly) {
+      const found = [];
+      // 1. Try serverless backend
+      try {
+        const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}&originalOnly=${origOnly}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && Array.isArray(data.results) && data.results.length > 0) {
+            return data.results;
+          }
+        }
+      } catch (e) {}
+
+      // 2. Direct YouTube Data API v3 fallback
+      if (typeof YT_API_KEY === 'string' && YT_API_KEY && !YT_API_KEY.startsWith('YOUR_')) {
+        try {
+          const refined = origOnly
+            ? `${query} ("official video" OR "official audio" OR "official song") -cover -slowed -reverb -status`
+            : `${query} song`;
+          const yResp = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=25&q=${encodeURIComponent(refined)}&type=video&key=${YT_API_KEY}`);
+          if (yResp.ok) {
+            const yData = await yResp.json();
+            if (yData && Array.isArray(yData.items) && yData.items.length > 0) {
+              for (const it of yData.items) {
+                const vid = it.id && it.id.videoId;
+                if (!vid) continue;
+                const ch = it.snippet.channelTitle || "";
+                const isOff = /t-series|sony|zee|yrf|vevo|saregama|tips|official/i.test(ch) || /official/i.test(it.snippet.title);
+                found.push({
+                  id: `yt-${vid}`,
+                  videoId: vid,
+                  ytId: vid,
+                  title: it.snippet.title,
+                  artist: ch || "YouTube Music",
+                  channelTitle: ch,
+                  album: "YouTube Music",
+                  duration: 220,
+                  durationSec: 220,
+                  cover: (it.snippet.thumbnails.high || it.snippet.thumbnails.medium || it.snippet.thumbnails.default).url,
+                  thumbnail: (it.snippet.thumbnails.high || it.snippet.thumbnails.medium || it.snippet.thumbnails.default).url,
+                  streamUrl: `https://www.youtube.com/watch?v=${vid}`,
+                  source: "youtube",
+                  isOfficial: isOff,
+                  originalScore: isOff ? 160 : 50
+                });
+              }
+              if (found.length > 0) return found;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 3. Apple iTunes Search API fallback
+      try {
+        const itResp = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&limit=25`);
+        if (itResp.ok) {
+          const itData = await itResp.json();
+          if (itData && Array.isArray(itData.results) && itData.results.length > 0) {
+            for (const r of itData.results) {
+              found.push({
+                id: `itunes-${r.trackId}`,
+                videoId: "gkCKTuR-ECI",
+                ytId: "gkCKTuR-ECI",
+                title: r.trackName,
+                artist: r.artistName,
+                album: r.collectionName || "Single",
+                duration: Math.round((r.trackTimeMillis || 220000) / 1000),
+                durationSec: Math.round((r.trackTimeMillis || 220000) / 1000),
+                cover: (r.artworkUrl100 || "").replace("100x100bb", "600x600bb"),
+                streamUrl: r.previewUrl,
+                src: r.previewUrl,
+                isOfficial: true,
+                originalScore: 120
+              });
+            }
+          }
+        }
+      } catch (e) {}
+
+      return found;
+    }
+
     async function handleSearch(raw) {
       const q = (raw || "").trim();
       const resultsEl = document.getElementById("searchResultsList");
@@ -4325,6 +4471,10 @@
       const mobileInp = document.getElementById("mobileSearchInput");
       if (desktopInp && desktopInp.value !== raw) desktopInp.value = raw;
       if (mobileInp && mobileInp.value !== raw) mobileInp.value = raw;
+
+      if (q && currentView !== "search") {
+        switchView("search");
+      }
 
       if (!q) {
         // Show ALL songs from catalog so user can see and play all songs
@@ -4350,58 +4500,59 @@
       if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
         rankedLocal = window.VMusicFilter.rankSearchResults(localFiltered, originalsOnly);
       }
-      renderTrackList("searchResultsList", rankedLocal);
+      if (rankedLocal.length) {
+        renderTrackList("searchResultsList", rankedLocal);
+      }
 
       // 2. Debounced remote search querying YouTube + iTunes + curated
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(async () => {
         try {
-          const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}&originalOnly=${originalsOnly}`);
-          if (resp.ok) {
-            const data = await resp.json();
-            const remoteList = data.results || [];
-            const combined = [...localFiltered];
+          const remoteList = await queryMusicSearch(q, originalsOnly);
+          const combined = [...localFiltered];
 
-            for (const rem of remoteList) {
-              const exists = combined.some((c) =>
-                (rem.id && c.id === rem.id) ||
-                (rem.videoId && (c.videoId === rem.videoId || c.ytId === rem.videoId)) ||
-                (c.title.toLowerCase() === rem.title.toLowerCase() && c.artist.toLowerCase() === rem.artist.toLowerCase())
-              );
-              if (!exists) {
-                const trackObj = {
-                  id: rem.id || (rem.videoId ? `yt-${rem.videoId}` : `track-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
-                  videoId: rem.videoId || rem.ytId || null,
-                  ytId: rem.videoId || rem.ytId || null,
-                  title: rem.title,
-                  artist: rem.artist,
-                  album: rem.album || "Single",
-                  duration: fmtTime(rem.duration || 180),
-                  durationSec: rem.duration || 180,
-                  cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
-                  streamUrl: rem.streamUrl || null,
-                  genre: rem.genre || "pop",
-                  badge: rem.badge || "Studio",
-                  liked: false,
-                  lyrics: []
-                };
+          for (const rem of remoteList) {
+            const exists = combined.some((c) =>
+              (rem.id && c.id === rem.id) ||
+              (rem.videoId && (c.videoId === rem.videoId || c.ytId === rem.videoId)) ||
+              (c.title.toLowerCase() === rem.title.toLowerCase() && c.artist.toLowerCase() === rem.artist.toLowerCase())
+            );
+            if (!exists) {
+              const trackObj = {
+                id: rem.id || (rem.videoId ? `yt-${rem.videoId}` : `track-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
+                videoId: rem.videoId || rem.ytId || null,
+                ytId: rem.videoId || rem.ytId || null,
+                title: rem.title,
+                artist: rem.artist,
+                album: rem.album || "Single",
+                duration: fmtTime(rem.duration || 180),
+                durationSec: rem.durationSec || rem.duration || 180,
+                cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
+                thumbnail: rem.cover || rem.thumbnail || "assets/icon.jpg",
+                streamUrl: rem.streamUrl || null,
+                genre: rem.genre || "pop",
+                badge: rem.badge || "Studio",
+                isOfficial: rem.isOfficial || false,
+                originalScore: rem.originalScore || 0,
+                liked: false,
+                lyrics: []
+              };
 
-                if (!tracks.some((x) => x.id === trackObj.id)) {
-                  tracks.push(trackObj);
-                }
-                combined.push(trackObj);
+              if (!tracks.some((x) => x.id === trackObj.id || (trackObj.videoId && (x.videoId === trackObj.videoId || x.ytId === trackObj.videoId)))) {
+                tracks.push(trackObj);
               }
+              combined.push(trackObj);
             }
-
-            let finalList = combined;
-            if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
-              finalList = window.VMusicFilter.rankSearchResults(combined, originalsOnly);
-            } else if (originalsOnly) {
-              finalList = combined.filter((t) => evaluateTrackAuthenticity(t).allowed);
-            }
-
-            renderTrackList("searchResultsList", finalList);
           }
+
+          let finalList = combined;
+          if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
+            finalList = window.VMusicFilter.rankSearchResults(combined, originalsOnly);
+          } else if (originalsOnly) {
+            finalList = combined.filter((t) => evaluateTrackAuthenticity(t).allowed);
+          }
+
+          renderTrackList("searchResultsList", finalList);
         } catch (e) {
           console.warn("Search fetch notice:", e);
         }
@@ -4462,53 +4613,52 @@
 
       // 2. Immediate remote search
       try {
-        const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}&originalOnly=${originalsOnly}`);
-        if (resp.ok) {
-          const data = await resp.json();
-          const remoteList = data.results || [];
-          const combined = [...localFiltered];
+        const remoteList = await queryMusicSearch(q, originalsOnly);
+        const combined = [...localFiltered];
 
-          for (const rem of remoteList) {
-            const exists = combined.some((c) =>
-              (rem.id && c.id === rem.id) ||
-              (rem.videoId && (c.videoId === rem.videoId || c.ytId === rem.videoId)) ||
-              (c.title.toLowerCase() === rem.title.toLowerCase() && c.artist.toLowerCase() === rem.artist.toLowerCase())
-            );
-            if (!exists) {
-              const trackObj = {
-                id: rem.id || (rem.videoId ? `yt-${rem.videoId}` : `track-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
-                videoId: rem.videoId || rem.ytId || null,
-                ytId: rem.videoId || rem.ytId || null,
-                title: rem.title,
-                artist: rem.artist,
-                album: rem.album || "Single",
-                duration: fmtTime(rem.duration || 180),
-                durationSec: rem.duration || 180,
-                cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
-                streamUrl: rem.streamUrl || null,
-                genre: rem.genre || "pop",
-                badge: rem.badge || "Studio",
-                liked: false,
-                lyrics: []
-              };
+        for (const rem of remoteList) {
+          const exists = combined.some((c) =>
+            (rem.id && c.id === rem.id) ||
+            (rem.videoId && (c.videoId === rem.videoId || c.ytId === rem.videoId)) ||
+            (c.title.toLowerCase() === rem.title.toLowerCase() && c.artist.toLowerCase() === rem.artist.toLowerCase())
+          );
+          if (!exists) {
+            const trackObj = {
+              id: rem.id || (rem.videoId ? `yt-${rem.videoId}` : `track-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
+              videoId: rem.videoId || rem.ytId || null,
+              ytId: rem.videoId || rem.ytId || null,
+              title: rem.title,
+              artist: rem.artist,
+              album: rem.album || "Single",
+              duration: fmtTime(rem.duration || 180),
+              durationSec: rem.durationSec || rem.duration || 180,
+              cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
+              thumbnail: rem.cover || rem.thumbnail || "assets/icon.jpg",
+              streamUrl: rem.streamUrl || null,
+              genre: rem.genre || "pop",
+              badge: rem.badge || "Studio",
+              isOfficial: rem.isOfficial || false,
+              originalScore: rem.originalScore || 0,
+              liked: false,
+              lyrics: []
+            };
 
-              if (!tracks.some((x) => x.id === trackObj.id)) {
-                tracks.push(trackObj);
-              }
-              combined.push(trackObj);
+            if (!tracks.some((x) => x.id === trackObj.id || (trackObj.videoId && (x.videoId === trackObj.videoId || x.ytId === trackObj.videoId)))) {
+              tracks.push(trackObj);
             }
+            combined.push(trackObj);
           }
-
-          let finalList = combined;
-          if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
-            finalList = window.VMusicFilter.rankSearchResults(combined, originalsOnly);
-          } else if (originalsOnly) {
-            finalList = combined.filter((t) => evaluateTrackAuthenticity(t).allowed);
-          }
-
-          renderTrackList("searchResultsList", finalList);
-          showToast(`Found ${finalList.length} tracks for "${q}"`);
         }
+
+        let finalList = combined;
+        if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
+          finalList = window.VMusicFilter.rankSearchResults(combined, originalsOnly);
+        } else if (originalsOnly) {
+          finalList = combined.filter((t) => evaluateTrackAuthenticity(t).allowed);
+        }
+
+        renderTrackList("searchResultsList", finalList);
+        showToast(`Found ${finalList.length} tracks for "${q}"`);
       } catch (e) {
         console.warn("Search execute notice:", e);
       }
