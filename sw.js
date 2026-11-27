@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmusic-offline-v3.6.0-r2';
+const CACHE_NAME = 'vmusic-offline-v3.6.1-live';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -18,6 +18,8 @@ const ASSETS_TO_CACHE = [
   './css/splash.css',
   './css/lyrics.css',
   './css/guide.css',
+  './js/song-filter.js',
+  './js/lyrics-service.js',
   './js/config.js',
   './js/state.js',
   './js/firebase-init.js',
