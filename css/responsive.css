@@ -1391,3 +1391,38 @@
     align-self: center;
   }
 }
+
+
+/* ============================================================
+   RESPONSIVE LAYOUT VERIFICATION RULES (Mobile 390px & Tablet 820px)
+   ============================================================ */
+@media (max-width: 1120px) {
+  .lyrics-rail {
+    display: none !important;
+  }
+}
+@media (max-width: 940px) {
+  .lyrics-rail,
+  .volume-bar {
+    display: none !important;
+  }
+}
+@media (max-width: 780px) {
+  .mobile-header {
+    display: flex;
+  }
+  .mobile-mini-player {
+    display: flex;
+  }
+  .mobile-tab-bar {
+    display: grid;
+  }
+}
+
+/* Desktop Base Layout Structure (1440px) */
+.app-shell,
+.desktop-topbar,
+.sidebar,
+.lyrics-rail {
+  box-sizing: border-box;
+}
