@@ -20,35 +20,36 @@ window.AuraAPI = {
       }
     }
 
-    // 2. Direct iTunes Search API (works on file://, localhost, zero keys required, 100% CORS-friendly)
-    try {
-      const itunesResults = await this.searchITunes(query);
-      if (itunesResults && itunesResults.length > 0) return itunesResults;
-    } catch (e) {
-      console.warn('iTunes API failed', e);
-    }
-
-    // 3. Fallback to Local/Vercel Serverless Backend API
+    // 2. Local/Vercel Serverless Backend API (Runs full YouTube v3 + Curated Catalog with Server-Side Auth)
     try {
       const bResp = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
       if (bResp.ok) {
         const bData = await bResp.json();
         if (bData && bData.results && bData.results.length > 0) {
-          return bData.results.map(r => ({
-            id: r.ytId || String(r.id),
-            videoId: r.ytId || 'BddP6PYo2gs',
-            title: r.title,
-            artist: r.artist,
-            thumbnail: r.cover,
-            duration: r.duration || 220,
-            durationText: this.formatDuration(r.duration || 220),
-            streamUrl: r.streamUrl
-          }));
+          return bData.results.map(r => {
+            const rawId = String(r.id || '');
+            const cleanVideoId = (r.videoId && r.videoId !== 'BddP6PYo2gs') 
+              ? r.videoId 
+              : (r.ytId || (rawId.startsWith('yt-') ? rawId.replace(/^yt-/, '') : (rawId.length === 11 ? rawId : null)));
+            const validStreamUrl = (r.streamUrl && !r.streamUrl.includes('youtube.com') && !r.streamUrl.includes('youtu.be')) ? r.streamUrl : null;
+            return {
+              id: cleanVideoId ? `yt-${cleanVideoId}` : (rawId || `track-${Math.random().toString(36).substring(2, 7)}`),
+              videoId: cleanVideoId,
+              ytId: cleanVideoId,
+              title: r.title,
+              artist: r.artist || r.channelTitle || 'Unknown Artist',
+              thumbnail: r.cover || r.thumbnail || 'assets/icon.jpg',
+              duration: r.duration || 220,
+              durationText: this.formatDuration(r.duration || 220),
+              streamUrl: validStreamUrl,
+              isOriginal: Boolean(r.isOfficial || r.isOriginal)
+            };
+          });
         }
       }
     } catch (e) {}
 
-    // 4. Try Piped instances
+    // 3. Try Piped instances
     const isPodcast = (window.AuraState && window.AuraState.currentView === 'podcasts') || (window.AuraSearch && window.AuraSearch.activeFilterType === 'podcast');
     const workingPiped = [
       'https://api.piped.projectsegfau.lt',
@@ -62,10 +63,19 @@ window.AuraAPI = {
         const resp = await fetch(url, { signal: AbortSignal.timeout(3500) });
         if (!resp.ok) continue;
         const data = await resp.json();
-        return this.normalizePiped(data.items || data, isLong);
+        const pipedResults = this.normalizePiped(data.items || data, isLong);
+        if (pipedResults && pipedResults.length > 0) return pipedResults;
       } catch (e) {
         console.warn(`Piped instance failed: ${base}`);
       }
+    }
+
+    // 4. Direct iTunes Search API as final fallback
+    try {
+      const itunesResults = await this.searchITunes(query);
+      if (itunesResults && itunesResults.length > 0) return itunesResults;
+    } catch (e) {
+      console.warn('iTunes API failed', e);
     }
 
     return [];
@@ -81,7 +91,7 @@ window.AuraAPI = {
         const durationSec = Math.round((item.trackTimeMillis || 200000) / 1000);
         return {
           id: `itunes-${item.trackId || idx}`,
-          videoId: item.previewUrl ? null : 'BddP6PYo2gs',
+          videoId: null,
           title: item.trackName || item.collectionName || query,
           artist: item.artistName || 'Unknown Artist',
           album: item.collectionName || 'Single',

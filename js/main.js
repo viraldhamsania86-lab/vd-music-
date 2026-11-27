@@ -25,14 +25,18 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') window.AuraPlayer.prev();
 });
 
-// Liquid Glass Optical Physics Tracking (Pure neutral light specular reflection • NO color gradients)
+// Liquid Glass Optical Physics Tracking (Hardware-accelerated & RAF throttled)
+let pointerTicking = false;
 window.addEventListener('pointermove', (e) => {
-  const cards = document.querySelectorAll('.music-card, .genre-card, .hero-banner, .tracks-table-card, .liquid-glass');
-  for (let i = 0; i < cards.length; i++) {
-    const rect = cards[i].getBoundingClientRect();
-    if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-      cards[i].style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-      cards[i].style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  if (pointerTicking) return;
+  pointerTicking = true;
+  requestAnimationFrame(() => {
+    pointerTicking = false;
+    const card = e.target && e.target.closest ? e.target.closest('.music-card, .genre-card, .hero-banner, .tracks-table-card, .liquid-glass') : null;
+    if (card) {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
     }
-  }
+  });
 }, { passive: true });

@@ -17,6 +17,16 @@
   // In-memory cache fallback for Node.js or fast access
   const memoryCache = new Map();
 
+  const KNOWN_ARTISTS = [
+    'Arijit Singh', 'Pritam', 'Anirudh Ravichander', 'Anirudh', 'Sachin-Jigar', 'A.R. Rahman', 'AR Rahman',
+    'Shreya Ghoshal', 'Neha Kakkar', 'Badshah', 'Diljit Dosanjh', 'Sidhu Moose Wala', 'Sidhu Moosewala',
+    'Vishal Mishra', 'Shilpa Rao', 'Jubin Nautiyal', 'Atif Aslam', 'Mohit Chauhan', 'KK', 'Kumar Sanu',
+    'Udit Narayan', 'Alka Yagnik', 'Sonu Nigam', 'Sunidhi Chauhan', 'Yo Yo Honey Singh', 'Honey Singh',
+    'Karan Aujla', 'AP Dhillon', 'Gurinder Gill', 'Divine', 'MC Stan', 'King', 'B Praak', 'Jasleen Royal',
+    'Mithoon', 'Amit Trivedi', 'The Weeknd', 'Ed Sheeran', 'Imagine Dragons', 'Taylor Swift', 'Dua Lipa',
+    'Drake', 'Post Malone', 'Bruno Mars', 'Billie Eilish', 'Justin Bieber', 'Alan Walker'
+  ];
+
   /**
    * Helper: Normalize song metadata to improve lyrics search accuracy
    * Strips "(Official Video)", "(Official Audio)", "(Lyrical)", "[Remastered]",
@@ -24,7 +34,7 @@
    *
    * @param {string|object} rawTitle - Song title or object with { title, artist }
    * @param {string} [rawArtist] - Song artist name
-   * @returns {{ title: string, artist: string }}
+   * @returns {{ title: string, artist: string, detectedSinger?: string }}
    */
   function normalizeMetadata(rawTitle, rawArtist) {
     let title = '';
@@ -36,6 +46,18 @@
     } else {
       title = rawTitle ? String(rawTitle) : '';
       artist = rawArtist ? String(rawArtist) : '';
+    }
+
+    const fullRaw = `${title} ${artist}`;
+
+    // Detect singer if artist is a record label or generic channel
+    let detectedSinger = '';
+    for (const name of KNOWN_ARTISTS) {
+      const re = new RegExp(`\\b${name.replace('-', '[- ]')}\\b`, 'i');
+      if (re.test(fullRaw)) {
+        detectedSinger = name;
+        break;
+      }
     }
 
     let cleanTitle = title;
@@ -55,6 +77,8 @@
       /\s*[\(\[]\s*video\s*[\)\]]/gi,
       /\s*[\(\[]\s*audio\s*[\)\]]/gi,
       /\s*[\(\[]\s*(hd|4k|hq|visualizer|audio\s*track)\s*[\)\]]/gi,
+      /\s*[\(\[]\s*(?:hindi|punjabi|tamil|telugu|bengali|marathi|gujarati)\s*[\)\]]/gi,
+      /\s*[\(\[]\s*(?:from\s*["'][^"']+["'])\s*[\)\]]/gi,
       /\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring)\b[^\)\]]*[\)\]]/gi
     ];
 
@@ -63,39 +87,56 @@
       cleanArtist = cleanArtist.replace(pattern, '');
     });
 
-    // 2. Strip standalone "ft." / "feat." / "featuring" tags
+    // 2. If title has '|', take the first segment (before movie/actor credits)
+    if (cleanTitle.includes('|')) {
+      cleanTitle = cleanTitle.split('|')[0];
+    }
+
+    // 3. Strip standalone "ft." / "feat." / "featuring" tags
     cleanTitle = cleanTitle.replace(/\s+(?:ft\.?|feat\.?|featuring)\b.*$/i, '');
     cleanArtist = cleanArtist.replace(/\s+(?:ft\.?|feat\.?|featuring)\b.*$/i, '');
 
-    // 3. Strip remaining bracketed fluff containing metadata keywords
+    // 4. Strip remaining bracketed fluff containing metadata keywords
     cleanTitle = cleanTitle.replace(/\s*[\(\[][^\)\]]*(?:official|audio|video|lyric|remaster|soundtrack|visualizer|album\s*version|hq|hd|4k)[^\)\]]*[\)\]]/gi, '');
     cleanArtist = cleanArtist.replace(/\s*[\(\[][^\)\]]*(?:official|audio|video|lyric|remaster|channel|records|vevo)[^\)\]]*[\)\]]/gi, '');
 
-    // 4. Remove empty brackets
+    // 5. Remove empty brackets
     cleanTitle = cleanTitle.replace(/[\(\[]\s*[\)\]]/g, '');
     cleanArtist = cleanArtist.replace(/[\(\[]\s*[\)\]]/g, '');
 
-    // 5. If title contains "Artist - Title", separate cleanly
+    // 6. If title contains "Artist - Title" or "Title - Movie", separate cleanly
     if (cleanTitle.includes(' - ')) {
       const parts = cleanTitle.split(' - ');
       const p0 = parts[0].trim();
       const p1 = parts.slice(1).join(' - ').trim();
 
+      const isLabel = /vevo|t-series|sony|yrf|zee|saregama|tips|music|channel|records/i.test(cleanArtist);
       if (cleanArtist && p0.toLowerCase().includes(cleanArtist.toLowerCase())) {
         cleanTitle = p1;
-      } else if (!cleanArtist) {
-        cleanArtist = p0;
-        cleanTitle = p1;
+      } else if (!cleanArtist || isLabel) {
+        cleanTitle = p0;
+        if (!detectedSinger && p1 && !p1.toLowerCase().includes('movie')) {
+          cleanArtist = p1;
+        }
       }
     }
 
-    // 6. Final whitespace & trim clean
+    // 7. Strip trailing fluff words like "Full Song", "Lyrical", etc.
+    cleanTitle = cleanTitle.replace(/\s+(?:full\s*song|song|audio|video|lyrics|lyrical|remix|slowed|reverb)\b.*$/gi, '');
+
+    // 8. Final whitespace & trim clean
     cleanTitle = cleanTitle.replace(/\s+/g, ' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '').trim();
     cleanArtist = cleanArtist.replace(/\s+/g, ' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '').trim();
 
+    const isLabelArtist = /vevo|t-series|sony|yrf|zee|saregama|tips|channel|records/i.test(cleanArtist);
+    if ((isLabelArtist || !cleanArtist) && detectedSinger) {
+      cleanArtist = detectedSinger;
+    }
+
     return {
       title: cleanTitle,
-      artist: cleanArtist
+      artist: cleanArtist,
+      detectedSinger
     };
   }
 
@@ -503,63 +544,62 @@
       }
     }
 
-    // 3. Automatic fallback to LRCLIB search endpoint (closest duration match within +-5s)
+    // 3. Fallback to LRCLIB search endpoint (trying title + artist, then title alone)
     if (cleanTitle) {
       try {
-        const query = cleanArtist ? `${cleanTitle} ${cleanArtist}` : cleanTitle;
-        const searchUrl = `https://lrclib.net/api/search?q=${encodeURIComponent(query)}`;
-        const resp = await fetch(searchUrl, { headers: clientHeaders });
+        const queries = [];
+        if (cleanArtist) queries.push(`${cleanTitle} ${cleanArtist}`);
+        queries.push(cleanTitle);
 
-        if (resp.ok) {
-          const results = await resp.json();
-          if (Array.isArray(results) && results.length > 0) {
-            const candidates = results.filter(item => item && (item.syncedLyrics || item.plainLyrics));
+        // If title contains multiple words, also try the first 3 words
+        const words = cleanTitle.split(/\s+/);
+        if (words.length > 3) {
+          queries.push(words.slice(0, 3).join(' '));
+        }
 
-            let bestMatch = null;
+        let bestMatch = null;
 
-            if (durationSec > 0) {
-              const within5s = candidates.filter(item => {
-                const itemDur = Math.round(Number(item.duration || 0));
-                return Math.abs(itemDur - durationSec) <= 5;
-              });
-
-              if (within5s.length > 0) {
-                // Pick closest duration, prioritizing syncedLyrics
-                within5s.sort((a, b) => {
-                  const diffA = Math.abs(Math.round(Number(a.duration || 0)) - durationSec);
-                  const diffB = Math.abs(Math.round(Number(b.duration || 0)) - durationSec);
-                  if (diffA !== diffB) return diffA - diffB;
-                  if (a.syncedLyrics && !b.syncedLyrics) return -1;
-                  if (!a.syncedLyrics && b.syncedLyrics) return 1;
-                  return 0;
-                });
-                bestMatch = within5s[0];
+        for (const q of queries) {
+          if (bestMatch) break;
+          try {
+            const searchUrl = `https://lrclib.net/api/search?q=${encodeURIComponent(q)}`;
+            const resp = await fetch(searchUrl, { headers: clientHeaders });
+            if (resp.ok) {
+              const results = await resp.json();
+              if (Array.isArray(results) && results.length > 0) {
+                const candidates = results.filter(item => item && (item.syncedLyrics || item.plainLyrics));
+                if (candidates.length > 0) {
+                  const cleanLower = cleanTitle.toLowerCase();
+                  // 1. Prioritize synced lyrics matching song name
+                  bestMatch = candidates.find(item => item.syncedLyrics && (item.trackName || '').toLowerCase().includes(cleanLower))
+                    // 2. Prioritize any synced lyrics
+                    || candidates.find(item => item.syncedLyrics)
+                    // 3. Prioritize plain lyrics matching song name
+                    || candidates.find(item => item.plainLyrics && (item.trackName || '').toLowerCase().includes(cleanLower))
+                    // 4. Any candidate
+                    || candidates[0];
+                }
               }
             }
+          } catch (e) {}
+        }
 
-            if (!bestMatch && candidates.length > 0) {
-              // Fallback to first synced or plain candidate
-              bestMatch = candidates.find(item => item.syncedLyrics) || candidates[0];
-            }
-
-            if (bestMatch && (bestMatch.syncedLyrics || bestMatch.plainLyrics)) {
-              const raw = bestMatch.syncedLyrics || bestMatch.plainLyrics;
-              const lines = parseLrc(raw, durationSec);
-              if (lines.length > 0) {
-                const result = {
-                  trackId,
-                  title: cleanTitle,
-                  artist: cleanArtist,
-                  lines,
-                  syncedLyrics: bestMatch.syncedLyrics || null,
-                  plainLyrics: bestMatch.plainLyrics || null,
-                  isSynced: !!bestMatch.syncedLyrics,
-                  source: 'lrclib-search'
-                };
-                await writeCache(cacheKey, result);
-                return result;
-              }
-            }
+        if (bestMatch && (bestMatch.syncedLyrics || bestMatch.plainLyrics)) {
+          const raw = bestMatch.syncedLyrics || bestMatch.plainLyrics;
+          const lines = parseLrc(raw, durationSec);
+          if (lines.length > 0) {
+            const result = {
+              trackId,
+              title: cleanTitle,
+              artist: bestMatch.artistName || cleanArtist,
+              lines,
+              syncedLyrics: bestMatch.syncedLyrics || null,
+              plainLyrics: bestMatch.plainLyrics || null,
+              isSynced: !!bestMatch.syncedLyrics,
+              source: 'lrclib-search'
+            };
+            await writeCache(cacheKey, result);
+            return result;
           }
         }
       } catch (err) {

@@ -1,30 +1,110 @@
 window.AuraPlayer = {
+  getYtVideoId(track) {
+    if (!track) return null;
+    // 1. Explicit videoId string (reject fallback default placeholder)
+    if (track.videoId && typeof track.videoId === 'string' && track.videoId !== 'BddP6PYo2gs' && track.videoId.length === 11) {
+      return track.videoId;
+    }
+    // 2. ytId property (common in curated catalog)
+    if (track.ytId && typeof track.ytId === 'string' && track.ytId.length === 11) {
+      return track.ytId;
+    }
+    // 3. Clean 'yt-' prefix from track.id
+    if (typeof track.id === 'string') {
+      if (track.id.startsWith('yt-')) {
+        const idWithoutPrefix = track.id.slice(3);
+        if (idWithoutPrefix.length === 11) return idWithoutPrefix;
+      }
+      if (track.id.length === 11 && !track.id.startsWith('itunes-')) {
+        return track.id;
+      }
+    }
+    // 4. Any other non-itunes videoId property
+    if (track.videoId && typeof track.videoId === 'string' && !track.videoId.startsWith('itunes-')) {
+      const clean = track.videoId.replace(/^yt-/, '');
+      if (clean.length === 11) return clean;
+    }
+    return null;
+  },
+
+  isDirectAudio(track) {
+    if (!track) return false;
+    if (track.isLocalFile || track.audioBlob) return true;
+    if (window.AuraOffline && window.AuraOffline.isOfflineMode) return true;
+    if (!navigator.onLine) return true;
+
+    // If online and track has a valid YouTube ID, prefer official YouTube playback
+    if (this.getYtVideoId(track)) return false;
+
+    const url = track.audioUrl || track.url || track.streamUrl;
+    if (url && typeof url === 'string') {
+      // Must NOT be a youtube watch/embed URL
+      if (url.includes('youtube.com') || url.includes('youtu.be')) return false;
+      // Recognized audio files or stream proxies
+      if (/\.(mp3|ogg|m4a|wav|aac|flac)($|\?)/i.test(url) ||
+          url.includes('actions.google.com') ||
+          url.includes('audio-ssl.itunes.apple.com') ||
+          url.includes('/api/stream')) {
+        return true;
+      }
+    }
+    return false;
+  },
+
   init() {
     this.targetVolume = 80;
     this.playSequence = 0;
-    const tag = document.createElement('script');
-    tag.src = "https://www.youtube.com/iframe_api";
-    const firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
-    window.onYouTubeIframeAPIReady = () => {
-      window.AuraState.player = new YT.Player('yt-player', {
-        height: '1',
-        width: '1',
-        playerVars: {
-          'autoplay': 0,
-          'controls': 0,
-          'disablekb': 1,
-          'modestbranding': 1,
-          'rel': 0
-        },
-        events: {
-          'onReady': this.onReady.bind(this),
-          'onStateChange': this.onStateChange.bind(this),
-          'onError': this.onError.bind(this)
-        }
-      });
+    const createPlayer = () => {
+      if (window.AuraState.player && window.AuraState.ytReady) return;
+      const playerEl = document.getElementById('yt-player');
+      if (!playerEl) return;
+
+      try {
+        window.AuraState.player = new YT.Player('yt-player', {
+          height: '1',
+          width: '1',
+          playerVars: {
+            'autoplay': 0,
+            'controls': 0,
+            'disablekb': 1,
+            'modestbranding': 1,
+            'rel': 0,
+            'playsinline': 1,
+            'enablejsapi': 1,
+            'origin': (window.location && window.location.origin) ? window.location.origin : undefined
+          },
+          events: {
+            'onReady': this.onReady.bind(this),
+            'onStateChange': this.onStateChange.bind(this),
+            'onError': this.onError.bind(this)
+          }
+        });
+      } catch (err) {
+        console.warn('YT.Player instantiation error:', err);
+      }
     };
+
+    if (typeof YT !== 'undefined' && YT.Player) {
+      createPlayer();
+    } else {
+      const prevOnReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevOnReady === 'function') prevOnReady();
+        createPlayer();
+      };
+
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        if (firstScriptTag && firstScriptTag.parentNode) {
+          firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        } else {
+          document.head.appendChild(tag);
+        }
+      }
+    }
 
     // Setup interactive progress scrubber
     this.setupScrubber();
@@ -74,15 +154,23 @@ window.AuraPlayer = {
   onError(event) {
     console.error('YT Player Error:', event.data);
     window.AuraState.errorCount = (window.AuraState.errorCount || 0) + 1;
-    
-    if (window.AuraState.errorCount > 3) {
-      window.AuraUI.showToast("Multiple playback errors. Try another song.");
+
+    // Check if the current track has a direct audio fallback
+    const track = window.AuraState.currentTrack;
+    if (track && track.streamUrl && !track.streamUrl.includes('youtube.com') && !track.streamUrl.includes('youtu.be')) {
+      console.log('Attempting audio stream fallback on YT error...');
+      this.playOfflineTrack(track);
+      return;
+    }
+
+    if (window.AuraState.errorCount > 2) {
+      window.AuraUI.showToast("This video cannot be played. Tap another song.");
       window.AuraState.errorCount = 0;
       return;
     }
 
-    window.AuraUI.showToast("Skipping unplayable track...");
-    setTimeout(() => this.next(), 1000);
+    // Do NOT automatically skip to another song and surprise the user!
+    window.AuraUI.showToast("Playback restricted for this video. Please select another song.");
   },
 
   async playOfflineTrack(track) {
@@ -106,51 +194,81 @@ window.AuraPlayer = {
       }
     }
 
-    if (audioSrc) {
-      this.isOfflinePlaying = true;
-      this.html5Audio.src = audioSrc;
-      this.html5Audio.volume = (this.targetVolume || 80) / 100;
-      await this.html5Audio.play();
-      window.AuraState.isPlaying = true;
-      window.AuraState.currentTrack = track;
-      window.AuraUI.updatePlayBtn(true);
-      window.AuraUI.updatePlayerUI(track);
-      window.AuraUI.refreshRows();
-      document.title = `${track.title} - VMusic (Offline)`;
-      this.startTimer();
-      return true;
+    if (audioSrc && typeof audioSrc === 'string' && !audioSrc.includes('youtube.com') && !audioSrc.includes('youtu.be')) {
+      try {
+        this.isOfflinePlaying = true;
+        this.html5Audio.src = audioSrc;
+        this.html5Audio.volume = (this.targetVolume || 80) / 100;
+        await this.html5Audio.play();
+        window.AuraState.isPlaying = true;
+        window.AuraState.currentTrack = track;
+        window.AuraUI.updatePlayBtn(true);
+        window.AuraUI.updatePlayerUI(track);
+        window.AuraUI.refreshRows();
+        document.title = `${track.title} - VMusic`;
+        this.startTimer();
+
+        // Trigger lyrics load for playing track
+        if (window.AuraLyrics && typeof window.AuraLyrics.loadLyrics === 'function') {
+          window.AuraLyrics.currentTrackId = track.id;
+          window.AuraLyrics.loadLyrics(track);
+        }
+        return true;
+      } catch (err) {
+        console.warn('HTML5 audio play failed:', err);
+      }
     }
     return false;
   },
 
   async play(track) {
-    if (!track || !track.id) {
+    if (!track) {
       console.error('Invalid track data', track);
-      this.next();
       return;
     }
 
-    // Stop existing HTML5 audio if playing online YT video
+    // Stop existing HTML5 audio if playing
     if (this.html5Audio && this.isOfflinePlaying) {
-      this.html5Audio.pause();
+      try { this.html5Audio.pause(); } catch(e) {}
       this.isOfflinePlaying = false;
     }
-    
-    // Check if track should play via Offline HTML5 Audio Engine
-    const isOffline = (window.AuraOffline && window.AuraOffline.isOfflineMode) || !navigator.onLine || track.isLocalFile || track.audioBlob || Boolean(track.streamUrl);
-    if (isOffline) {
+
+    // 1. Check if track should play via Offline/Direct HTML5 Audio Engine
+    if (this.isDirectAudio(track)) {
       const played = await this.playOfflineTrack(track);
       if (played) return;
     }
 
-    if (!window.AuraState.ytReady) {
-      setTimeout(() => this.play(track), 500);
+    // 2. Resolve clean 11-char YouTube Video ID
+    const cleanYtId = this.getYtVideoId(track);
+
+    if (!cleanYtId) {
+      // If no valid YouTube ID found, attempt offline/stream playback
+      const played = await this.playOfflineTrack(track);
+      if (played) return;
+      window.AuraUI.showToast("Unplayable song format.");
       return;
     }
-    
+
+    // Ensure player is initialized
+    if (!window.AuraState.player && typeof YT !== 'undefined' && YT.Player) {
+      this.init();
+    }
+
+    if (!window.AuraState.ytReady || !window.AuraState.player || typeof window.AuraState.player.loadVideoById !== 'function') {
+      if (!this._retrying) {
+        this._retrying = true;
+        setTimeout(() => {
+          this._retrying = false;
+          this.play(track);
+        }, 350);
+        return;
+      }
+    }
+
     this.playSequence = (this.playSequence || 0) + 1;
-    
     window.AuraState.errorCount = 0;
+
     try {
       if (window.AuraState.resumePlayback && window.AuraState.currentTrack && window.AuraState.ytReady) {
         try {
@@ -176,15 +294,26 @@ window.AuraPlayer = {
         clearInterval(this.fadeInterval);
         this.fadeInterval = null;
       }
-      window.AuraState.player.setVolume(0);
+
+      try {
+        window.AuraState.player.setVolume(0);
+      } catch(e) {}
       this.isFadingIn = true;
-      window.AuraState.player.loadVideoById(track.id);
+
+      // Pass the clean 11-character YouTube ID!
+      window.AuraState.player.loadVideoById(cleanYtId);
+
       window.AuraUI.updatePlayerUI(track);
       window.AuraUI.refreshRows();
       document.title = `${track.title} - VMusic`;
+
+      // Update lyrics automatically for newly playing song
+      if (window.AuraLyrics && typeof window.AuraLyrics.loadLyrics === 'function') {
+        window.AuraLyrics.currentTrackId = track.id;
+        window.AuraLyrics.loadLyrics(track);
+      }
     } catch (e) {
       console.error('Play error', e);
-      // Fallback offline play attempt
       this.playOfflineTrack(track);
     }
   },

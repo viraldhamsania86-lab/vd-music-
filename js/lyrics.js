@@ -87,6 +87,11 @@ window.AuraLyrics = {
   },
 
   cleanTrackInfo(rawTitle, rawArtist) {
+    if (window.VMusicLyricsService && typeof window.VMusicLyricsService.normalizeMetadata === 'function') {
+      const norm = window.VMusicLyricsService.normalizeMetadata(rawTitle, rawArtist);
+      return { cleanTitle: norm.title, cleanArtist: norm.artist };
+    }
+
     let title = rawTitle || '';
     let artist = rawArtist || '';
 
@@ -161,6 +166,31 @@ window.AuraLyrics = {
         <span>Fetching Real-Time Synced LRC Lyrics...</span>
       </div>
     `;
+
+    // 1. Primary Unified Lyrics Engine (VMusicLyricsService with LRCLIB + Genius API + Serverless Fallback)
+    if (window.VMusicLyricsService && typeof window.VMusicLyricsService.getLyrics === 'function') {
+      try {
+        const result = await window.VMusicLyricsService.getLyrics(track);
+        if (result && Array.isArray(result.lines) && result.lines.length > 0) {
+          this.lyricsList = result.lines.map(line => ({
+            time: typeof line.startSec === 'number' ? line.startSec : (line.time || 0),
+            end_time: typeof line.endSec === 'number' ? line.endSec : (line.end_time || (line.startSec || 0) + 4),
+            text: line.text
+          }));
+
+          let badge = '⚡ Auto-Synced Lyrics';
+          if (result.isSynced) {
+            badge = '✨ Real-Time Synced LRC';
+          } else if (result.source === 'genius' || result.source === 'Genius Lyrics' || (result.genius && result.genius.url)) {
+            badge = '📖 Verified Genius Lyrics';
+          }
+          this.renderSyncedLyrics(container, badge);
+          return;
+        }
+      } catch (err) {
+        console.warn('VMusicLyricsService query error:', err);
+      }
+    }
 
     const { cleanTitle, cleanArtist } = this.cleanTrackInfo(track.title, track.artist);
     const duration = track.duration || 180;
@@ -463,6 +493,7 @@ window.AuraLyrics = {
 
   renderSyncedLyrics(container, modeTag = 'Synced Lyrics') {
     if (!container) return;
+    this.currentActiveIdx = -1;
     let html = `
       <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #6ee7b7; text-align: center; margin-bottom: 20px; opacity: 0.8;">
         ${modeTag} · Tap line to seek
@@ -515,8 +546,10 @@ window.AuraLyrics = {
       }
     }
 
-    if (activeIdx > -1) {
-      document.querySelectorAll('.lyric-line').forEach((el, idx) => {
+    if (activeIdx > -1 && this.currentActiveIdx !== activeIdx) {
+      this.currentActiveIdx = activeIdx;
+      const lines = document.querySelectorAll('.lyric-line');
+      lines.forEach((el, idx) => {
         const isCurrent = idx === activeIdx;
         const isPast = idx < activeIdx;
 

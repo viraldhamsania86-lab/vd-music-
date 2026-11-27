@@ -22,11 +22,11 @@
   --glass-pill: rgba(255, 255, 255, 0.06);
   --glass-pill-hover: rgba(255, 255, 255, 0.12);
 
-  /* Glass Optics & Blurs */
-  --glass-blur-sm: 16px;
-  --glass-blur: 24px;
-  --glass-blur-heavy: 36px;
-  --glass-sat: 190%;
+  /* Glass Optics & Blurs (GPU-optimized fill rate for 120fps fluid rendering) */
+  --glass-blur-sm: 8px;
+  --glass-blur: 14px;
+  --glass-blur-heavy: 20px;
+  --glass-sat: 140%;
 
   /* Glass Specular Highlights & 1px Rims (Apple Physical Edge Light) */
   --glass-border: rgba(255, 255, 255, 0.09);

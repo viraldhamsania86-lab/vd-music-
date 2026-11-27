@@ -1,6 +1,6 @@
 @keyframes wave {
-  0%, 100% { height: 4px; }
-  50% { height: 16px; }
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
 }
 
 .wave-bars {
@@ -12,8 +12,11 @@
 
 .bar {
   width: 3px;
+  height: 16px;
   background: var(--accent);
   border-radius: 1px;
+  transform-origin: bottom;
+  will-change: transform;
   animation: wave 1s infinite ease-in-out;
 }
 

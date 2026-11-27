@@ -80,9 +80,11 @@ window.AuraSearch = {
       this.showDropdown();
     });
 
-    // Update dropdown content as user types
+    // Update dropdown content as user types (debounced for buttery smooth typing)
+    let inputDebounceTimer = null;
     input.addEventListener('input', () => {
-      this.showDropdown();
+      clearTimeout(inputDebounceTimer);
+      inputDebounceTimer = setTimeout(() => this.showDropdown(), 60);
     });
 
     // Support keydown and keyup for Android soft keyboards

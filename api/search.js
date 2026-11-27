@@ -38,6 +38,7 @@ function searchYouTube(query, maxResults = 20) {
             return {
               id: `yt-${videoId}`,
               videoId: videoId,
+              ytId: videoId,
               title: title,
               artist: channelTitle || 'YouTube Music',
               channelTitle: channelTitle,
@@ -47,7 +48,7 @@ function searchYouTube(query, maxResults = 20) {
               durationSec: 220,
               cover: cover,
               thumbnail: cover,
-              streamUrl: `https://www.youtube.com/watch?v=${videoId}`,
+              streamUrl: null,
               source: 'youtube',
               isOfficial: /vevo|official|t-series|sony|zee|yrf|tips/i.test(channelTitle)
             };
