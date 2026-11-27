@@ -82,7 +82,12 @@ assert.strictEqual(html.includes('downloadSong('), true, "downloadSong function 
 assert.strictEqual(html.includes('/api/downloads'), true, "/api/downloads endpoint call must be present");
 console.log("✓ Task 5: Song Download functionality and UI triggers verified.");
 
-// 7. General quality checks: 0 alerts, proper keyboard shortcuts, HTML5 audio
+// 7. General quality checks: 0 alerts, proper keyboard shortcuts, HTML5 audio, switchView navigation
+assert.strictEqual(html.includes('function switchView(viewId)'), true, "switchView function must be defined");
+assert.strictEqual(html.includes('window.switchView = switchView;'), true, "switchView must be exported on window");
+assert.strictEqual(html.includes('sec.classList.add("active-view")'), true, "switchView must toggle active-view class");
+assert.strictEqual(html.includes('openNowPlaying("lyrics")'), true, "switchView must handle lyrics navigation");
+
 const alertMatches = html.match(/\b(alert|prompt|confirm)\s*\(/g) || [];
 assert.strictEqual(alertMatches.length, 0, "No native alert/prompt/confirm dialogs allowed");
 assert.strictEqual(html.includes('<audio id="audioPlayer"'), true, "HTML5 audioPlayer element must be present");
@@ -94,4 +99,4 @@ assert.strictEqual(html.includes('e.key.toLowerCase() === "m"'), true, "M key fo
 assert.strictEqual(html.includes('e.key === "/"'), true, "/ key for search must be wired");
 assert.strictEqual(html.includes('e.key === "Escape"'), true, "Escape key for close modals must be wired");
 
-console.log("\nALL 27/27 SYSTEM & UI VERIFICATION ASSERTIONS PASSED!");
+console.log("\nALL 31/31 SYSTEM & UI VERIFICATION ASSERTIONS PASSED!");
