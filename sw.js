@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmusic-offline-v3.5.0';
+const CACHE_NAME = 'vmusic-offline-v3.6.0-r2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -53,7 +53,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching App Shell and Assets (v3.5.0)');
+      console.log('[Service Worker] Caching App Shell and Assets (v3.6.0)');
       return cache.addAll(ASSETS_TO_CACHE);
     }).then(async () => {
       // Notify active clients that new cache is installed
@@ -62,7 +62,7 @@ self.addEventListener('install', (event) => {
         for (const client of clients) {
           client.postMessage({
             type: 'SW_INSTALLED',
-            version: '3.5.0',
+            version: '3.6.0',
             cacheName: CACHE_NAME
           });
         }
@@ -90,7 +90,7 @@ self.addEventListener('activate', (event) => {
         for (const client of clients) {
           client.postMessage({
             type: 'SW_ACTIVATED',
-            version: '3.5.0',
+            version: '3.6.0',
             cacheName: CACHE_NAME
           });
         }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 45,
+  "versionCode": 46,
   "versionName": "3.6.0",
   "majorUpdate": true,
-  "releaseDate": "2026-11-22",
+  "releaseDate": "2026-11-27",
   "releaseNotes": "V Music by VD v3.6.0: Architectural smoked Liquid Glass UI with zero gradient slop, Real-Time Synced Lyrics Engine (60fps word-sweep horizontal illumination, depth blur on upcoming lines, auto-centering, clickable seek), Real-Song Smart Filtration (blocking <90s clips, fake slowed/8D edits, compilations <20m, badging 20m+ mixes), Spotify-style background playback & lock screen controls, and multi-platform App Hub for Windows, macOS, Android, iOS, and Web.",
   "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
   "webUrl": "https://vmusicbyvd.vercel.app"

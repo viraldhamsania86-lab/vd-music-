@@ -28,6 +28,7 @@ design.html
 index.vmusic.backup.html
 *.exe
 *.apk
+!vmusicbyvd.apk
 vmusic.apk
 tests
 scratch
