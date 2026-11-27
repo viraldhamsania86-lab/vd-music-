@@ -1,9 +1,9 @@
 {
-  "versionCode": 48,
-  "versionName": "3.6.2",
+  "versionCode": 49,
+  "versionName": "3.6.3",
   "majorUpdate": true,
   "releaseDate": "2026-11-27",
-  "releaseNotes": "High-Performance Apple UI: Restored ultra-smooth 120fps Apple design, eliminated GPU blur lag on all mobile and web devices, with full universal lyrics and instant song playback.",
+  "releaseNotes": "Apple Obsidian Liquid Glass: Restored full Apple design with hardware-accelerated 120fps performance, instant YouTube song playback, universal lyrics, and the rolling vinyl disc login gate.",
   "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
   "webUrl": "https://vmusicbyvd.vercel.app"
 }

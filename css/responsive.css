@@ -196,22 +196,13 @@
     width: 100%;
   }
 
-  /* ---- Player on Mobile ---- */
+  /* ---- Player ---- */
   .player {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: auto;
-    min-height: 100px;
-    border-radius: 0;
     flex-direction: column;
-    padding: 6px 14px calc(env(safe-area-inset-bottom, 0px) + 6px);
-    background-color: #12141a;
-    border-top: 1px solid var(--border);
+    height: var(--player-h);
+    padding: 6px 10px;
     gap: 2px;
-    box-sizing: border-box;
+    overflow: hidden;
   }
 
   .player-track {
@@ -597,22 +588,13 @@
     width: 100%;
   }
 
-  /* ---- Player on Tablets ---- */
+  /* ---- Player ---- */
   .player {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: auto;
-    min-height: 100px;
-    border-radius: 0;
     flex-direction: column;
-    padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 6px);
-    background-color: #12141a;
-    border-top: 1px solid var(--border);
+    height: var(--player-h);
+    padding: 8px 16px;
     gap: 4px;
-    box-sizing: border-box;
+    overflow: hidden;
   }
 
   .player-track {
@@ -1385,7 +1367,6 @@
     align-self: center;
   }
 }
-
 
 /* ============================================================
    RESPONSIVE LAYOUT VERIFICATION RULES (Mobile 390px & Tablet 820px)
