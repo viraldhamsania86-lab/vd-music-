@@ -2232,10 +2232,12 @@
         </div>
       </div>
 
-      <div class="sidebar-search">
+      <div class="sidebar-search" style="display: flex; align-items: center;">
         <i data-lucide="search" class="s-icon" style="width: 14px; height: 14px;"></i>
-        <input type="text" id="desktopSearchInput" placeholder="Search verified tracks..." oninput="handleSearch(this.value)">
-        <span class="kbd-hint">/</span>
+        <input type="text" id="desktopSearchInput" placeholder="Search verified tracks..." oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter') executeSearch()" style="padding-right: 36px;">
+        <button class="btn-search-icon" onclick="executeSearch()" title="Search (Enter)" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: var(--accent); color: #fff; border: none; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(250, 45, 72, 0.4);">
+          <i data-lucide="arrow-right" style="width: 12px; height: 12px;"></i>
+        </button>
       </div>
 
       <div class="sidebar-scroll">
@@ -2510,9 +2512,15 @@
         </div>
       </div>
             </div>
-            <div class="sidebar-search" style="margin-bottom: 16px;">
-              <i data-lucide="search" class="s-icon" style="width: 15px; height: 15px;"></i>
-              <input type="text" id="mobileSearchInput" placeholder="Search verified tracks or lyrics..." oninput="handleSearch(this.value)">
+            <div class="search-bar-row" style="display: flex; gap: 8px; align-items: center; margin-bottom: 16px;">
+              <div class="sidebar-search" style="flex: 1; margin-bottom: 0;">
+                <i data-lucide="search" class="s-icon" style="width: 15px; height: 15px;"></i>
+                <input type="text" id="mobileSearchInput" placeholder="Search verified tracks, artists, or lyrics..." oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter') executeSearch()">
+              </div>
+              <button class="btn-primary-pro" id="btnExecuteSearch" onclick="executeSearch()" style="height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; border-radius: 10px; font-weight: 600; font-size: 0.86rem; cursor: pointer;">
+                <i data-lucide="search" style="width: 14px; height: 14px;"></i>
+                <span>Search</span>
+              </button>
             </div>
             <div class="tracklist-panel liquid-glass" id="searchResultsList"></div>
           </section>
@@ -4308,12 +4316,24 @@
 
     let searchDebounceTimer = null;
     async function handleSearch(raw) {
-      const q = raw.trim();
+      const q = (raw || "").trim();
       const resultsEl = document.getElementById("searchResultsList");
       if (!resultsEl) return;
 
+      // Sync inputs
+      const desktopInp = document.getElementById("desktopSearchInput");
+      const mobileInp = document.getElementById("mobileSearchInput");
+      if (desktopInp && desktopInp.value !== raw) desktopInp.value = raw;
+      if (mobileInp && mobileInp.value !== raw) mobileInp.value = raw;
+
       if (!q) {
-        resultsEl.innerHTML = `<div style="padding: 26px; text-align: center; color: var(--text-secondary); font-size: 0.86rem;">Search songs, artists, albums, or lyrics...</div>`;
+        // Show ALL songs from catalog so user can see and play all songs
+        const allSongs = getVisibleCatalog();
+        let rankedAll = allSongs;
+        if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
+          rankedAll = window.VMusicFilter.rankSearchResults(allSongs, originalsOnly);
+        }
+        renderTrackList("searchResultsList", rankedAll);
         return;
       }
 
@@ -4358,7 +4378,7 @@
                   album: rem.album || "Single",
                   duration: fmtTime(rem.duration || 180),
                   durationSec: rem.duration || 180,
-                  cover: rem.cover || "assets/icon.jpg",
+                  cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
                   streamUrl: rem.streamUrl || null,
                   genre: rem.genre || "pop",
                   badge: rem.badge || "Studio",
@@ -4387,6 +4407,113 @@
         }
       }, 260);
     }
+
+    async function executeSearch() {
+      playMicroHaptic("pop");
+      const desktopInp = document.getElementById("desktopSearchInput");
+      const mobileInp = document.getElementById("mobileSearchInput");
+      const q = (mobileInp && mobileInp.value.trim()) || (desktopInp && desktopInp.value.trim()) || "";
+
+      if (desktopInp && desktopInp.value !== q) desktopInp.value = q;
+      if (mobileInp && mobileInp.value !== q) mobileInp.value = q;
+
+      if (currentView !== "search") {
+        switchView("search");
+      }
+
+      if (!q) {
+        const allSongs = getVisibleCatalog();
+        let rankedAll = allSongs;
+        if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
+          rankedAll = window.VMusicFilter.rankSearchResults(allSongs, originalsOnly);
+        }
+        renderTrackList("searchResultsList", rankedAll);
+        showToast("Showing all verified tracks");
+        return;
+      }
+
+      clearTimeout(searchDebounceTimer);
+      const resultsEl = document.getElementById("searchResultsList");
+      if (resultsEl) {
+        resultsEl.innerHTML = `
+          <div style="padding: 32px 16px; text-align: center; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <div style="width: 22px; height: 22px; border: 2.5px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite;"></div>
+            <span style="font-size: 0.88rem; font-weight: 600;">Searching verified tracks for "${q}"...</span>
+          </div>
+        `;
+      }
+
+      // 1. Immediate local search
+      const localBase = getVisibleCatalog();
+      const localFiltered = localBase.filter((t) =>
+        t.title.toLowerCase().includes(q.toLowerCase()) ||
+        t.artist.toLowerCase().includes(q.toLowerCase()) ||
+        t.album.toLowerCase().includes(q.toLowerCase()) ||
+        (t.lyrics && Array.isArray(t.lyrics) && t.lyrics.some((l) => (l.text || "").toLowerCase().includes(q.toLowerCase())))
+      );
+
+      let rankedLocal = localFiltered;
+      if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
+        rankedLocal = window.VMusicFilter.rankSearchResults(localFiltered, originalsOnly);
+      }
+      if (rankedLocal.length) {
+        renderTrackList("searchResultsList", rankedLocal);
+      }
+
+      // 2. Immediate remote search
+      try {
+        const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}&originalOnly=${originalsOnly}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const remoteList = data.results || [];
+          const combined = [...localFiltered];
+
+          for (const rem of remoteList) {
+            const exists = combined.some((c) =>
+              (rem.id && c.id === rem.id) ||
+              (rem.videoId && (c.videoId === rem.videoId || c.ytId === rem.videoId)) ||
+              (c.title.toLowerCase() === rem.title.toLowerCase() && c.artist.toLowerCase() === rem.artist.toLowerCase())
+            );
+            if (!exists) {
+              const trackObj = {
+                id: rem.id || (rem.videoId ? `yt-${rem.videoId}` : `track-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
+                videoId: rem.videoId || rem.ytId || null,
+                ytId: rem.videoId || rem.ytId || null,
+                title: rem.title,
+                artist: rem.artist,
+                album: rem.album || "Single",
+                duration: fmtTime(rem.duration || 180),
+                durationSec: rem.duration || 180,
+                cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
+                streamUrl: rem.streamUrl || null,
+                genre: rem.genre || "pop",
+                badge: rem.badge || "Studio",
+                liked: false,
+                lyrics: []
+              };
+
+              if (!tracks.some((x) => x.id === trackObj.id)) {
+                tracks.push(trackObj);
+              }
+              combined.push(trackObj);
+            }
+          }
+
+          let finalList = combined;
+          if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
+            finalList = window.VMusicFilter.rankSearchResults(combined, originalsOnly);
+          } else if (originalsOnly) {
+            finalList = combined.filter((t) => evaluateTrackAuthenticity(t).allowed);
+          }
+
+          renderTrackList("searchResultsList", finalList);
+          showToast(`Found ${finalList.length} tracks for "${q}"`);
+        }
+      } catch (e) {
+        console.warn("Search execute notice:", e);
+      }
+    }
+    window.executeSearch = executeSearch;
 
     function clearHistory() {
       playHistory = [];
@@ -4448,6 +4575,8 @@
         renderTrackList("historyList", playHistory.map((i) => tracks[i]).filter(Boolean));
       } else if (viewId === "search") {
         const searchInput = document.getElementById("mobileSearchInput") || document.getElementById("searchInput") || document.getElementById("desktopSearchInput");
+        const q = searchInput ? searchInput.value.trim() : "";
+        handleSearch(q);
         if (searchInput) {
           setTimeout(() => searchInput.focus(), 80);
         }

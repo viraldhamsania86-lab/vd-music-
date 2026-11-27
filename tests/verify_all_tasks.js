@@ -58,14 +58,17 @@ assert.strictEqual(html.includes('ytPlayer.loadVideoById(ytId)'), true, "ytPlaye
 assert.strictEqual(html.includes('ytPlayer.getCurrentTime()'), true, "ytPlayer.getCurrentTime must be queried for progress sync");
 console.log("✓ Task 2: Real YouTube Music Playback Integration verified.");
 
-// 4. Task 3: Search & Official-First Ranking + Originals Only Slide Button
+// 4. Task 3: Search & Official-First Ranking + Originals Only Slide Button + Search Button
 assert.strictEqual(html.includes('id="originalsSlideToggle"'), true, "originalsSlideToggle element must be present in search view");
 assert.strictEqual(html.includes('toggleOriginalsOnly()'), true, "toggleOriginalsOnly function must be wired");
 assert.strictEqual(html.includes('✦ Originals Only'), true, "Originals Only option label present");
 assert.strictEqual(html.includes('All Versions'), true, "All Versions option label present");
 assert.strictEqual(html.includes('/api/search?q='), true, "Search endpoint call must exist");
 assert.strictEqual(html.includes('&originalOnly='), true, "originalOnly parameter must be sent to search API");
-console.log("✓ Task 3: Originals Only micro-animated slide button and official-first search ranking verified.");
+assert.strictEqual(html.includes('id="btnExecuteSearch"'), true, "Dedicated Search button must be present");
+assert.strictEqual(html.includes('function executeSearch()'), true, "executeSearch function must be defined");
+assert.strictEqual(html.includes('renderTrackList("searchResultsList", rankedAll)'), true, "All songs must be rendered when search is empty");
+console.log("✓ Task 3: Search button, all-song display, and official-first ranking verified.");
 
 // 5. Task 4: VDAI Smart Recommendations Feed
 assert.strictEqual(html.includes('id="vdaiFeedGrid"'), true, "vdaiFeedGrid must be present on home view");
