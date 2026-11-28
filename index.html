@@ -2657,7 +2657,7 @@
           <div style="font-size: 1.18rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em;">V Music by VD • Systems Live</div>
           <div style="font-size: 0.74rem; color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
             <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; display: inline-block;"></span>
-            v3.6.0 Architectural Update Active
+            v3.6.4 Architectural Update Active
           </div>
         </div>
       </div>
@@ -2802,7 +2802,7 @@
       const modal = document.getElementById("updateWelcomeModal");
       if (modal) modal.classList.remove("open");
       try {
-        localStorage.setItem("vmusic_update_popup_seen", "3.6.0");
+        localStorage.setItem("vmusic_update_popup_seen", "3.6.4");
       } catch (e) {}
       if (startMusic && !isPlaying) {
         playTrack(0);

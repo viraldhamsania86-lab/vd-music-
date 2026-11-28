@@ -57,7 +57,7 @@ module.exports = async (req, res) => {
   // Root /api handler: Return directory index
   return sendJson(res, 200, {
     app: "V Music by VD API",
-    version: "3.6.0",
+    version: "3.6.4",
     engine: "Smoked Liquid Glass Audio Service",
     endpoints: {
       health: "/api/health",
