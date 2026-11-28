@@ -1,9 +1,9 @@
 {
-  "versionCode": 49,
-  "versionName": "3.6.3",
+  "versionCode": 50,
+  "versionName": "3.6.4",
   "majorUpdate": true,
-  "releaseDate": "2026-11-27",
-  "releaseNotes": "Apple Obsidian Liquid Glass: Restored full Apple design with hardware-accelerated 120fps performance, instant YouTube song playback, universal lyrics, and the rolling vinyl disc login gate.",
+  "releaseDate": "2026-11-28",
+  "releaseNotes": "Clean Home Experience & Seamless PC Search: Minimalist clean Home screen featuring your Liked Songs, eliminated clutter, resolved PC desktop search focus & immediate verified results rendering.",
   "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
   "webUrl": "https://vmusicbyvd.vercel.app"
 }

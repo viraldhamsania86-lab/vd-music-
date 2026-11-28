@@ -572,6 +572,66 @@ function createMockRes() {
   });
 
   // ─────────────────────────────────────────────────────────────────────────────
+  // 7. CLEAN HOME PAGE & ZERO-LAG LIVE LYRICS OPTIMIZATION TESTS
+  // ─────────────────────────────────────────────────────────────────────────────
+  console.log('\n--- 7. Clean Home Page & Zero-Lag Live Lyrics Optimization Tests ---');
+
+  runTest('Catalog Audit: Elimination of Believer, Achyutam Keshavam, Bones, and Match 98%', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+    const catalogJs = fs.readFileSync(path.join(__dirname, '../api/catalog.js'), 'utf8');
+    const serverJs = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
+
+    // Believer must not exist in index.html, api/catalog.js, or server.js
+    assert.strictEqual(html.includes('"Believer"'), false, '"Believer" must be removed from index.html');
+    assert.strictEqual(catalogJs.includes('"Believer"'), false, '"Believer" must be removed from api/catalog.js');
+    assert.strictEqual(serverJs.includes('"Believer"'), false, '"Believer" must be removed from server.js');
+
+    // Achyutam Keshavam must not exist
+    assert.strictEqual(html.includes('Achyutam Keshavam'), false, 'Achyutam Keshavam must be removed from index.html');
+    assert.strictEqual(catalogJs.includes('Achyutam Keshavam'), false, 'Achyutam Keshavam must be removed from api/catalog.js');
+    assert.strictEqual(serverJs.includes('Achyutam Keshavam'), false, 'Achyutam Keshavam must be removed from server.js');
+
+    // Bones must not exist
+    assert.strictEqual(html.includes('"Bones"'), false, '"Bones" must be removed from index.html');
+    assert.strictEqual(catalogJs.includes('"Bones"'), false, '"Bones" must be removed from api/catalog.js');
+    assert.strictEqual(serverJs.includes('"Bones"'), false, '"Bones" must be removed from server.js');
+
+    // Match 98% badge and card must not exist
+    assert.strictEqual(html.includes('Match 98%'), false, 'Match 98% tag must be removed from index.html');
+    assert.strictEqual(html.includes('.vdai-match-tag'), false, '.vdai-match-tag CSS must be removed from index.html');
+  });
+
+  runTest('Home Page Audit: ONLY liked songs are rendered in #homeTracksList', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+
+    // Verify home tracklist renders strictly liked tracks
+    assert.ok(html.includes('renderTrackList("homeTracksList", liked)'), 'homeTracksList must be rendered with liked tracks');
+    assert.ok(html.includes('const liked = tracks.filter((t) => t.liked)'), 'liked array must be filtered by t.liked');
+
+    // Verify empty state for when liked songs are empty
+    assert.ok(html.includes('No Liked Songs Yet'), 'Clean empty state message must be present for homeTracksList');
+  });
+
+  runTest('Lyrics Optimization: Zero rendering lag with scoped class mutation', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+
+    // .active and .past toggles must only happen when (changed || forceScroll)
+    assert.ok(html.includes('if (changed || forceScroll) {'), 'Class toggles must be guarded by changed || forceScroll');
+    assert.ok(html.includes('activeEls[k].style.setProperty("--line-progress", pctStr)'), 'Line progress style must be set directly on active line');
+  });
+
+  runTest('Lyrics Optimization: Instant live lyrics on pause (no cutting to artist/album)', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+
+    // miniSub.textContent must stay live with curLine.text and not cut to artist/album on pause
+    assert.ok(html.includes('miniSub.textContent = curLine.text;'), 'miniSub.textContent must set curLine.text');
+    assert.strictEqual(html.includes('miniSub.textContent = isPlaying ? curLine.text'), false, 'miniSub must not wipe lyric text when paused');
+
+    // Pause event listeners must trigger syncLyricsVisuals(true) immediately to freeze exact lyric word
+    assert.ok(html.includes('syncLyricsVisuals(true)'), 'Pause actions must call syncLyricsVisuals(true) to freeze instantly');
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
   // RESULTS SUMMARY
   // ─────────────────────────────────────────────────────────────────────────────
   console.log('\n========================================');

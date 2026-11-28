@@ -64,13 +64,10 @@ const CURATED_CATALOG = {
   ],
   ambient: [
     { id: 401, title: "Shree Krishna Govind", artist: "Jubin Nautiyal", album: "Bhakti Sagar", duration: 310, cover: "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/water/gentle_stream.ogg", freq: 246.9, genre: "bhakti" },
-    { id: 402, title: "Achyutam Keshavam", artist: "Vikram Hazra", album: "Art of Living", duration: 280, cover: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/ambiences/temple_bell.ogg", freq: 220.0, genre: "bhakti" },
-    { id: 403, title: "Ram Siya Ram", artist: "Sachet-Parampara", album: "Adipurush", duration: 230, cover: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/light_rain.ogg", freq: 261.6, genre: "bhakti" }
+    { id: 402, title: "Ram Siya Ram", artist: "Sachet-Parampara", album: "Adipurush", duration: 230, cover: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/light_rain.ogg", freq: 261.6, genre: "bhakti" }
   ],
   rock: [
-    { id: 501, title: "Believer", artist: "Imagine Dragons", album: "Evolve", duration: 204, cover: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/thunder_rumble.ogg", freq: 174.6, genre: "rock" },
-    { id: 502, title: "Bones", artist: "Imagine Dragons", album: "Mercury - Act 2", duration: 165, cover: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/water/waves_crashing.ogg", freq: 220.0, genre: "rock" },
-    { id: 503, title: "In The End", artist: "Linkin Park", album: "Hybrid Theory", duration: 216, cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/rain_heavy.ogg", freq: 196.0, genre: "rock" }
+    { id: 501, title: "In The End", artist: "Linkin Park", album: "Hybrid Theory", duration: 216, cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/rain_heavy.ogg", freq: 196.0, genre: "rock" }
   ],
   electronic: [
     { id: 601, title: "Midnight Rain Lofi", artist: "vmusic Chill Lab", album: "Late Night Focus", duration: 215, cover: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/light_rain.ogg", freq: 220.0, genre: "lofi" },
@@ -85,7 +82,7 @@ const CURATED_CATALOG = {
     { id: 801, title: "Kesariya", artist: "Arijit Singh", album: "Brahmastra", duration: 268, cover: "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/light_rain.ogg", freq: 261.6, genre: "bollywood" },
     { id: 802, title: "Blinding Lights", artist: "The Weeknd", album: "After Hours", duration: 200, cover: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/water/rain_heavy.ogg", freq: 349.2, genre: "pop" },
     { id: 803, title: "Shiv Tandav Stotram", artist: "Ravana Chants", album: "Cosmic Shiva", duration: 345, cover: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/ambiences/temple_bell.ogg", freq: 220.0, genre: "bhakti" },
-    { id: 804, title: "Believer", artist: "Imagine Dragons", album: "Evolve", duration: 204, cover: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/thunder_rumble.ogg", freq: 174.6, genre: "rock" }
+    { id: 804, title: "Tum Ho", artist: "Mohit Chauhan • A.R. Rahman", album: "Rockstar", duration: 318, cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/ambiences/outdoor_ambience.ogg", freq: 293.7, genre: "bollywood" }
   ]
 };
 

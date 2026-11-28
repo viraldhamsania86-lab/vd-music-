@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmusic-offline-v3.6.3-apple';
+const CACHE_NAME = 'vmusic-offline-v3.6.4-clean-home';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

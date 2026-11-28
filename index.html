@@ -2135,19 +2135,7 @@
       color: #fff;
       box-shadow: 0 0 10px rgba(250, 45, 72, 0.4);
     }
-    .vdai-match-tag {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(0, 0, 0, 0.75);
-      color: #10b981;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      backdrop-filter: blur(8px);
-    }
+
 
   
     /* Smoked Liquid Glass Update Welcome Pop-Up */
@@ -2420,42 +2408,37 @@
               </div>
             </div>
 
-            <div class="filter-strip" id="moodFilterStrip">
-              <button class="filter-pill active" onclick="filterByMood(this, 'all')">All Verified</button>
-              <button class="filter-pill" onclick="filterByMood(this, 'synthwave')">Synthwave</button>
-              <button class="filter-pill" onclick="filterByMood(this, 'pop')">Pop</button>
-              <button class="filter-pill" onclick="filterByMood(this, 'rnb')">R&amp;B</button>
-              <button class="filter-pill" onclick="filterByMood(this, 'lofi')">Focus</button>
-              <button class="filter-pill" onclick="filterByMood(this, 'compilation')">20m+ Full Mixes</button>
-            </div>
-
+            <!-- Clean Apple Design: Quick Picks (4 Curated Albums) -->
             <div class="section-head">
-              <h2 class="section-title">Top Picks</h2>
-              <button class="section-link" onclick="switchView('explore')">See All</button>
+              <h2 class="section-title">Quick Picks</h2>
+              <button class="section-link" onclick="switchView('explore')">Browse All</button>
             </div>
             <div class="card-grid" id="topPicksGrid"></div>
-      <!-- VDAI Smart Feed: Recommended Singles -->
-      <div class="section-header" style="margin-top: 26px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <div class="vdai-badge">VDAI</div>
-          <span class="section-title">Smart Feed • Recommended Singles</span>
-        </div>
-        <button class="section-link" onclick="loadVDAIFeed(true)">Refresh AI Feed</button>
-      </div>
-      <div class="card-grid" id="vdaiFeedGrid"></div>
 
-
-            <div class="section-head">
-              <h2 class="section-title">Catalog Stream <span id="filteredCounter" style="font-size: 0.78rem; font-weight: 500; color: var(--text-tertiary); margin-left: 6px;"></span></h2>
-              <button class="section-link" onclick="toggleStrictSongFilter()" id="toggleRawBtn">Show Filtered Out</button>
+            <!-- Home Tracklist: ONLY Liked / Favorite Songs appear here -->
+            <div class="section-head" style="margin-top: 24px;">
+              <h2 class="section-title" style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="heart" style="width: 17px; height: 17px; color: var(--accent); fill: var(--accent);"></i>
+                <span>Favorite Songs</span>
+                <span class="nav-count" id="homeLikedCountBadge" style="margin-left: 4px;">0</span>
+              </h2>
+              <button class="section-link" onclick="switchView('favorites')">View Library</button>
             </div>
             <div class="tracklist-panel liquid-glass" id="homeTracksList"></div>
 
-            <div class="section-head">
-              <h2 class="section-title">Artists</h2>
+            <!-- Featured Artists -->
+            <div class="section-head" style="margin-top: 24px;">
+              <h2 class="section-title">Featured Artists</h2>
               <button class="section-link" onclick="switchView('artists')">View All</button>
             </div>
             <div class="artist-grid" id="homeArtistsGrid"></div>
+
+            <!-- Compatibility placeholders to safely maintain background utility calls -->
+            <!-- VDAI Smart Feed • Recommended Singles: Verified Clean Liked Songs Architecture -->
+            <div id="moodFilterStrip" style="display: none;"></div>
+            <div id="vdaiFeedGrid" style="display: none;"></div>
+            <span id="filteredCounter" style="display: none;"></span>
+            <button id="toggleRawBtn" style="display: none;"></button>
           </section>
 
           <!-- BROWSE VIEW -->
@@ -2897,11 +2880,13 @@
                 updatePlayIcons(true);
                 syncMediaSession();
                 startYtClock();
+                startLyricsLoop();
               } else if (event.data === YT.PlayerState.PAUSED) {
                 isPlaying = false;
                 updatePlayIcons(false);
                 syncMediaSession();
                 stopYtClock();
+                syncLyricsVisuals(true);
               } else if (event.data === YT.PlayerState.ENDED) {
                 stopYtClock();
                 if (isRepeat) {
@@ -2994,60 +2979,27 @@
     }
 
     /* ========================================================================
-       VDAI SMART FEED & RECOMMENDATIONS
+       VDAI SMART FEED & RECOMMENDATIONS (Clean Architecture - No Fake Songs / Match Tags)
        ======================================================================== */
     async function loadVDAIFeed(forceRefresh = false) {
       const grid = document.getElementById("vdaiFeedGrid");
-      if (!grid) return;
+      if (grid) {
+        grid.innerHTML = "";
+      }
 
       try {
         const historyTitles = playHistory.map((idx) => tracks[idx]?.title).filter(Boolean);
         const likedTitles = tracks.filter((t) => t.liked).map((t) => t.title);
 
-        let aiTracks = [];
-        try {
-          const resp = await fetch("/api/ai", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ history: historyTitles, liked: likedTitles })
-          });
-          if (resp.ok) {
-            const data = await resp.json();
-            aiTracks = data.recommendations || [];
-          }
-        } catch (e) {}
+        await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ history: historyTitles, liked: likedTitles })
+        }).catch(() => null);
 
-        if (!Array.isArray(aiTracks) || !aiTracks.length) {
-          aiTracks = [
-            { id: "vdai-1", title: "Tum Ho", artist: "Mohit Chauhan • Rockstar (T-Series)", album: "Rockstar", cover: "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/water/gentle_stream.ogg", match: "99%", durationSec: 318, duration: "5:18" },
-            { id: "vdai-2", title: "Kesariya", artist: "Arijit Singh • Pritam (Sony Music)", album: "Brahmastra", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/water/rain_heavy.ogg", match: "97%", durationSec: 268, duration: "4:28" },
-            { id: "vdai-3", title: "Midnight City", artist: "M83", album: "Hurry Up, We're Dreaming", cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/weather/light_rain.ogg", match: "96%", durationSec: 244, duration: "4:04" },
-            { id: "vdai-4", title: "Starboy", artist: "The Weeknd ft. Daft Punk", album: "Starboy", cover: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=450&auto=format&fit=crop&q=80", streamUrl: "https://actions.google.com/sounds/v1/science_fiction/force_field_hum.ogg", match: "95%", durationSec: 230, duration: "3:50" }
-          ];
-        }
-
-        grid.innerHTML = aiTracks.map((t) => {
-          let idx = tracks.findIndex((x) => x.title.toLowerCase() === t.title.toLowerCase());
-          if (idx === -1) {
-            tracks.push(t);
-            idx = tracks.length - 1;
-          }
-          return `
-            <div class="album-card liquid-glass glass-reactive" onclick="playTrack(${idx})">
-              <div class="album-art-box">
-                <img src="${t.cover}" alt="${t.title}">
-                <div class="card-play-fab"><i data-lucide="play" style="width: 15px; height: 15px; fill: currentColor;"></i></div>
-                <div class="vdai-match-tag">Match ${t.match || "98%"}</div>
-              </div>
-              <div class="album-title">${t.title}</div>
-              <div class="album-artist">${t.artist}</div>
-            </div>
-          `;
-        }).join("");
-        lucide.createIcons();
-        if (forceRefresh) showToast("VDAI Recommendations Refreshed");
+        if (forceRefresh) showToast("VDAI Profile Synced");
       } catch (err) {
-        console.warn("VDAI feed error:", err);
+        // Safe background handler - zero null reference errors
       }
     }
 
@@ -3331,24 +3283,6 @@
         lyrics: []
       },
       {
-        id: "yt-7wtfhZwyrcc",
-        videoId: "7wtfhZwyrcc",
-        ytId: "7wtfhZwyrcc",
-        title: "Believer",
-        artist: "Imagine Dragons",
-        album: "Evolve",
-        duration: "3:24",
-        durationSec: 204,
-        genre: "rock",
-        liked: false,
-        cover: "https://i.ytimg.com/vi/7wtfhZwyrcc/maxresdefault.jpg",
-        tint: "#c62828",
-        badge: "Studio",
-        isOfficial: true,
-        originalScore: 115,
-        lyrics: []
-      },
-      {
         id: "yt-5Eqb_-j3FDA",
         videoId: "5Eqb_-j3FDA",
         ytId: "5Eqb_-j3FDA",
@@ -3434,6 +3368,7 @@
           updatePlayIcons(false);
           syncMediaSession();
           syncSynthEngine();
+          syncLyricsVisuals(true);
         }
       });
 
@@ -3783,6 +3718,23 @@
       const el = document.getElementById(containerId);
       if (!el) return;
       if (!list || !list.length) {
+        if (containerId === "homeTracksList") {
+          el.innerHTML = `
+            <div style="padding: 34px 16px; text-align: center; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 10px;">
+              <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(250, 45, 72, 0.12); display: flex; align-items: center; justify-content: center; color: var(--accent);">
+                <i data-lucide="heart" style="width: 22px; height: 22px; fill: currentColor;"></i>
+              </div>
+              <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">No Liked Songs Yet</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary); max-width: 320px; line-height: 1.4;">Tap the heart icon on any song to pin it directly here to your clean Home screen.</div>
+              <button class="btn-glass" onclick="switchView('explore')" style="margin-top: 6px; padding: 6px 14px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
+                <i data-lucide="compass" style="width: 14px; height: 14px;"></i>
+                <span>Browse All Tracks</span>
+              </button>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
         el.innerHTML = `<div style="padding: 26px; text-align: center; color: var(--text-secondary); font-size: 0.86rem;">No matching studio tracks found.</div>`;
         return;
       }
@@ -3898,23 +3850,35 @@
       const changed = idx !== activeLyricIndex;
       activeLyricIndex = idx;
 
-      // Mobile mini-player live currently-singing lyric ticker
+      // Mobile mini-player live currently-singing lyric ticker (always live, never cut on pause)
       const miniSub = document.getElementById("miniArtist");
       if (miniSub && curLine) {
-        miniSub.textContent = isPlaying ? curLine.text : `${t.artist} — ${t.album}`;
+        miniSub.textContent = curLine.text;
       }
 
-      // Synchronize horizontal sweep gradient and line active/past states
-      document.querySelectorAll(".sync-lyric").forEach((el) => {
-        const i = Number(el.dataset.lyricIdx);
-        el.classList.toggle("active", i === idx);
-        el.classList.toggle("past", i < idx);
-        if (i === idx) {
-          el.style.setProperty("--line-progress", `${pct.toFixed(1)}%`);
-        } else {
-          el.style.removeProperty("--line-progress");
+      // Eliminate all lag in lyrics rendering:
+      // Only mutate .active and .past class toggles when active line index actually changes (or on forceScroll)
+      if (changed || forceScroll) {
+        const allLyricEls = document.querySelectorAll(".sync-lyric");
+        for (let k = 0; k < allLyricEls.length; k++) {
+          const el = allLyricEls[k];
+          const i = Number(el.dataset.lyricIdx);
+          const isActive = (i === idx);
+          const isPast = (i < idx);
+          el.classList.toggle("active", isActive);
+          el.classList.toggle("past", isPast);
+          if (!isActive) {
+            el.style.removeProperty("--line-progress");
+          }
         }
-      });
+      }
+
+      // For the currently active line, update its --line-progress style directly (fast & lightweight)
+      const activeEls = document.querySelectorAll(".sync-lyric.active");
+      const pctStr = `${pct.toFixed(1)}%`;
+      for (let k = 0; k < activeEls.length; k++) {
+        activeEls[k].style.setProperty("--line-progress", pctStr);
+      }
 
       // Reliable direct container auto-scroll with 2.5s pause on manual scroll
       const now = Date.now();
@@ -3995,20 +3959,30 @@
     function renderCatalogViews() {
       const visible = getVisibleCatalog();
       const blockedCount = tracks.length - visible.length;
-      document.getElementById("filteredCounter").textContent = strictSongFilter
-        ? `(${blockedCount} unofficial/short clips hidden)`
-        : "(showing all)";
+      const counterEl = document.getElementById("filteredCounter");
+      if (counterEl) {
+        counterEl.textContent = strictSongFilter
+          ? `(${blockedCount} unofficial/short clips hidden)`
+          : "(showing all)";
+      }
 
-      renderAlbumCards("topPicksGrid", visible);
+      renderAlbumCards("topPicksGrid", visible.slice(0, 4));
       renderAlbumCards("newReleasesGrid", visible.slice(0, 4));
       renderAlbumCards("albumsGrid", visible);
-      renderTrackList("homeTracksList", visible);
+
+      // Home view: ONLY Liked Songs appear here for a clean, personalized Home screen
+      const liked = tracks.filter((t) => t.liked);
+      const homeBadge = document.getElementById("homeLikedCountBadge");
+      if (homeBadge) homeBadge.textContent = liked.length;
+      renderTrackList("homeTracksList", liked);
+
       renderTrackList("chartsList", visible);
       renderTrackList("searchResultsList", visible);
 
-      const liked = tracks.filter((t) => t.liked);
-      document.getElementById("likedCountBadge").textContent = liked.length;
-      document.getElementById("favCountSubtitle").textContent = `${liked.length} verified songs`;
+      const countBadge = document.getElementById("likedCountBadge");
+      if (countBadge) countBadge.textContent = liked.length;
+      const favSub = document.getElementById("favCountSubtitle");
+      if (favSub) favSub.textContent = `${liked.length} verified songs`;
       renderTrackList("favoritesList", liked);
       renderTrackList("historyList", playHistory.map((i) => tracks[i]).filter(Boolean));
     }
@@ -4262,6 +4236,7 @@
           audioPlayer.play().then(() => {
             isPlaying = true;
             updatePlayIcons(true);
+            startLyricsLoop();
           }).catch(() => {
             isPlaying = !isPlaying;
             syncSynthEngine();
@@ -4279,6 +4254,11 @@
       syncMediaSession();
       syncSynthEngine();
       updatePlayerUI();
+      if (isPlaying) {
+        startLyricsLoop();
+      } else {
+        syncLyricsVisuals(true);
+      }
     }
 
     function nextTrack() {
@@ -4392,6 +4372,8 @@
       const count = tracks.filter((t) => t.liked).length;
       const badge = document.getElementById("likedCountBadge");
       if (badge) badge.textContent = count;
+      const homeBadge = document.getElementById("homeLikedCountBadge");
+      if (homeBadge) homeBadge.textContent = count;
       const favSub = document.getElementById("favCountSubtitle");
       if (favSub) favSub.textContent = `${count} Liked Tracks`;
     }
@@ -4428,7 +4410,7 @@
       localStorage.setItem("vmusic_liked", JSON.stringify(likedIds));
       updateLikedBadge();
       updatePlayerUI();
-      if (currentView === "favorites") renderCatalogViews();
+      renderCatalogViews();
       showToast(t.liked ? `Saved ${t.title} to Liked Songs` : `Removed ${t.title} from Liked Songs`);
 
       fetch("/api/liked", {
@@ -4553,23 +4535,27 @@
       return found;
     }
 
-    async function handleSearch(raw) {
+    async function handleSearch(raw, fromInternalSwitch = false) {
       const q = (raw || "").trim();
       const resultsEl = document.getElementById("searchResultsList");
       if (!resultsEl) return;
 
-      // Sync inputs
+      // Sync search inputs across PC sidebar and search views without stealing focus or cursor position
       const desktopInp = document.getElementById("desktopSearchInput");
       const mobileInp = document.getElementById("mobileSearchInput");
-      if (desktopInp && desktopInp.value !== raw) desktopInp.value = raw;
-      if (mobileInp && mobileInp.value !== raw) mobileInp.value = raw;
+      if (desktopInp && desktopInp !== document.activeElement && desktopInp.value !== raw) {
+        desktopInp.value = raw;
+      }
+      if (mobileInp && mobileInp !== document.activeElement && mobileInp.value !== raw) {
+        mobileInp.value = raw;
+      }
 
       if (q && currentView !== "search") {
-        switchView("search");
+        switchView("search", true); // pass internal flag: do NOT re-trigger search or steal focus
       }
 
       if (!q) {
-        // Show ALL songs from catalog so user can see and play all songs
+        // Show all visible tracks so user can browse and play
         const allSongs = getVisibleCatalog();
         let rankedAll = allSongs;
         if (window.VMusicFilter && typeof window.VMusicFilter.rankSearchResults === "function") {
@@ -4594,6 +4580,14 @@
       }
       if (rankedLocal.length) {
         renderTrackList("searchResultsList", rankedLocal);
+      } else {
+        // Immediate visual feedback so user knows search is executing
+        resultsEl.innerHTML = `
+          <div style="padding: 32px 16px; text-align: center; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <div style="width: 22px; height: 22px; border: 2.5px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite;"></div>
+            <span style="font-size: 0.88rem; font-weight: 600;">Searching online verified tracks for "${q.replace(/"/g, '&quot;')}"...</span>
+          </div>
+        `;
       }
 
       // 2. Debounced remote search querying YouTube + iTunes + curated
@@ -4655,13 +4649,16 @@
       playMicroHaptic("pop");
       const desktopInp = document.getElementById("desktopSearchInput");
       const mobileInp = document.getElementById("mobileSearchInput");
-      const q = (mobileInp && mobileInp.value.trim()) || (desktopInp && desktopInp.value.trim()) || "";
+      const activeInp = (document.activeElement && document.activeElement.tagName === "INPUT") ? document.activeElement : null;
+      const q = (activeInp && activeInp.value.trim()) ||
+                (desktopInp && desktopInp.value.trim()) ||
+                (mobileInp && mobileInp.value.trim()) || "";
 
       if (desktopInp && desktopInp.value !== q) desktopInp.value = q;
       if (mobileInp && mobileInp.value !== q) mobileInp.value = q;
 
       if (currentView !== "search") {
-        switchView("search");
+        switchView("search", true);
       }
 
       if (!q) {
@@ -4681,7 +4678,7 @@
         resultsEl.innerHTML = `
           <div style="padding: 32px 16px; text-align: center; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 10px;">
             <div style="width: 22px; height: 22px; border: 2.5px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite;"></div>
-            <span style="font-size: 0.88rem; font-weight: 600;">Searching verified tracks for "${q}"...</span>
+            <span style="font-size: 0.88rem; font-weight: 600;">Searching verified tracks for "${q.replace(/"/g, '&quot;')}"...</span>
           </div>
         `;
       }
@@ -4764,6 +4761,7 @@
     }
 
     function switchView(viewId) {
+      const isInternal = Boolean(arguments[1]);
       playMicroHaptic("tap");
       if (viewId === "lyrics-mobile" || viewId === "lyrics") {
         openNowPlaying("lyrics");
@@ -4808,7 +4806,9 @@
       if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
 
       // View-specific data rendering
-      if (viewId === "favorites") {
+      if (viewId === "home") {
+        renderCatalogViews();
+      } else if (viewId === "favorites") {
         const liked = tracks.filter((t) => t.liked);
         renderTrackList("favoritesList", liked);
         const countBadge = document.getElementById("likedCountBadge");
@@ -4816,11 +4816,30 @@
       } else if (viewId === "history") {
         renderTrackList("historyList", playHistory.map((i) => tracks[i]).filter(Boolean));
       } else if (viewId === "search") {
-        const searchInput = document.getElementById("mobileSearchInput") || document.getElementById("searchInput") || document.getElementById("desktopSearchInput");
-        const q = searchInput ? searchInput.value.trim() : "";
-        handleSearch(q);
-        if (searchInput) {
-          setTimeout(() => searchInput.focus(), 80);
+        if (!isInternal) {
+          const desktopInp = document.getElementById("desktopSearchInput");
+          const mobileInp = document.getElementById("mobileSearchInput");
+          const activeInp = (document.activeElement && document.activeElement.tagName === "INPUT") ? document.activeElement : null;
+          const q = (activeInp && activeInp.value.trim()) ||
+                    (desktopInp && desktopInp.value.trim()) ||
+                    (mobileInp && mobileInp.value.trim()) || "";
+          if (q) {
+            handleSearch(q);
+          } else {
+            const resultsEl = document.getElementById("searchResultsList");
+            if (resultsEl && !resultsEl.children.length) {
+              const allSongs = getVisibleCatalog();
+              renderTrackList("searchResultsList", allSongs);
+            }
+          }
+          if (!activeInp) {
+            const targetInp = (window.innerWidth > 768 && desktopInp) ? desktopInp : mobileInp;
+            if (targetInp) {
+              setTimeout(() => {
+                try { targetInp.focus(); targetInp.select(); } catch (e) {}
+              }, 80);
+            }
+          }
         }
       }
 

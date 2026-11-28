@@ -19,7 +19,7 @@ window.AuraGuide = {
       reply: "Ready to push your limits? Here are high-octane tracks guaranteed to fuel your workout session! 🔥",
       tracks: [
         { title: "Cheques", artist: "Shubh", query: "Cheques Shubh" },
-        { title: "Believer", artist: "Imagine Dragons", query: "Believer Imagine Dragons" },
+        { title: "In The End", artist: "Linkin Park", query: "In The End Linkin Park" },
         { title: "Desi Kalakaar", artist: "Yo Yo Honey Singh", query: "Desi Kalakaar Yo Yo Honey Singh" },
         { title: "Till I Collapse", artist: "Eminem", query: "Till I Collapse Eminem" },
         { title: "Winning Speech", artist: "Karan Aujla", query: "Winning Speech Karan Aujla" }
@@ -130,14 +130,14 @@ window.AuraGuide = {
           <div class="ai-msg bot">
             <div class="ai-msg-avatar"><i class="fas fa-robot"></i></div>
             <div class="ai-msg-bubble">
-              Hey <strong>${this.escapeHtml(name)}</strong>! 👋 I have enhanced <strong>Super Vocal Listening 🎙️</strong>! Speak <strong>"Play Kesariya"</strong>, <strong>"Baja do Believer"</strong> or <strong>"Tauba Tauba chalao"</strong>! I will recognize it instantly and launch the visualizer! 🚀✨
+              Hey <strong>${this.escapeHtml(name)}</strong>! 👋 I have enhanced <strong>Super Vocal Listening 🎙️</strong>! Speak <strong>"Play Kesariya"</strong>, <strong>"Play Tum Ho"</strong> or <strong>"Tauba Tauba chalao"</strong>! I will recognize it instantly and launch the visualizer! 🚀✨
             </div>
           </div>
         </div>
 
         <div class="ai-guide-footer">
           <div class="ai-input-wrap">
-            <input type="text" id="ai-user-input" class="ai-input-field" placeholder="Tell AI: 'Play Kesariya', 'Baja do Believer' or tap mic 🎙️..." onkeydown="if(event.key==='Enter') window.AuraGuide.handleSend()" />
+            <input type="text" id="ai-user-input" class="ai-input-field" placeholder="Tell AI: 'Play Kesariya', 'Play Tum Ho' or tap mic 🎙️..." onkeydown="if(event.key==='Enter') window.AuraGuide.handleSend()" />
             <button class="ai-mic-btn" id="ai-mic-btn" onclick="window.AuraGuide.toggleVoiceInput()" title="Vocal Listener (Speak to AI)">
               <i class="fas fa-microphone"></i>
             </button>
@@ -418,7 +418,7 @@ window.AuraGuide = {
     else if (targetLower.includes('sad') || targetLower.includes('broken')) matchedCategory = 'sad';
     else if (targetLower.includes('retro') || targetLower.includes('classic')) matchedCategory = 'retro';
 
-    if (matchedCategory && !q.includes('kesariya') && !q.includes('believer') && !q.includes('tauba')) {
+    if (matchedCategory && !q.includes('kesariya') && !q.includes('tum ho') && !q.includes('tauba')) {
       const data = this.curatedDatabase[matchedCategory];
       let prefix = this.isEnjoyingMode 
         ? `Yo <strong>${this.escapeHtml(name)}</strong>! 🎉 Let's vibe with this! ` 
