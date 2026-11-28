@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
 
   const payload = {
     app: "V Music by VD",
-    version: "3.6.4",
+    version: "3.6.5",
     releaseDate: "2026-11-28",
     tagline: "Architectural smoked Liquid Glass music player",
     platforms: {

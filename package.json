@@ -1,6 +1,6 @@
 {
   "name": "vmusicbyvd",
-  "version": "3.6.4",
+  "version": "3.6.5",
   "description": "V Music by VD — Architectural Smoked Liquid Glass Music Player",
   "license": "GPL-3.0-or-later",
   "main": "electron-main.js",

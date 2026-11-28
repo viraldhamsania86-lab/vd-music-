@@ -141,6 +141,82 @@
   }
 
   /**
+   * Helper: Evaluate lyrics candidate accuracy and duration synchronization.
+   * Prevents mismatching songs and eliminates false/out-of-sync lyrics.
+   *
+   * @param {object} item - LRCLIB candidate { trackName, artistName, duration, syncedLyrics, plainLyrics }
+   * @param {string} cleanTitle - Normalized song title
+   * @param {string} cleanArtist - Normalized artist name
+   * @param {number} [durationSec=0] - Audio playback duration in seconds
+   * @returns {number} Confidence match score (0..100)
+   */
+  function scoreLyricsMatch(item, cleanTitle, cleanArtist, durationSec) {
+    if (!item) return 0;
+    const cTitle = (item.trackName || '').toLowerCase().trim();
+    const cArtist = (item.artistName || '').toLowerCase().trim();
+    const qTitle = (cleanTitle || '').toLowerCase().trim();
+    const qArtist = (cleanArtist || '').toLowerCase().trim();
+
+    if (!cTitle || !qTitle) return 0;
+
+    let titleScore = 0;
+    if (cTitle === qTitle) {
+      titleScore = 60;
+    } else if (cTitle.includes(qTitle) || qTitle.includes(cTitle)) {
+      titleScore = 45;
+    } else {
+      const qWords = qTitle.split(/\s+/).filter(w => w.length > 2);
+      const cWords = new Set(cTitle.split(/\s+/).filter(w => w.length > 2));
+      let matches = 0;
+      for (const w of qWords) {
+        if (cWords.has(w)) matches++;
+      }
+      const ratio = qWords.length > 0 ? (matches / qWords.length) : 0;
+      if (ratio >= 0.75) {
+        titleScore = 35;
+      } else if (ratio >= 0.5) {
+        titleScore = 20;
+      } else {
+        // Less than 50% title word overlap -> completely different song, reject!
+        return 0;
+      }
+    }
+
+    let artistScore = 0;
+    if (qArtist && cArtist) {
+      if (cArtist.includes(qArtist) || qArtist.includes(cArtist)) {
+        artistScore = 25;
+      } else {
+        const qAWords = qArtist.split(/\s+/).filter(w => w.length > 2);
+        const cAWords = new Set(cArtist.split(/\s+/).filter(w => w.length > 2));
+        for (const w of qAWords) {
+          if (cAWords.has(w)) { artistScore = 15; break; }
+        }
+      }
+    }
+
+    let durationScore = 0;
+    const cDur = Number(item.duration) || 0;
+    const tDur = Number(durationSec) || 0;
+    if (tDur > 0 && cDur > 0) {
+      const diff = Math.abs(tDur - cDur);
+      if (diff <= 5) {
+        durationScore = 25; // Spot-on audio duration sync
+      } else if (diff <= 12) {
+        durationScore = 15;
+      } else if (diff <= 25) {
+        durationScore = 5;
+      } else if (diff > 35) {
+        // Severe mismatch (e.g. extended/live version or wrong cut)
+        durationScore = -40;
+      }
+    }
+
+    const syncBonus = item.syncedLyrics ? 15 : 0;
+    return titleScore + artistScore + durationScore + syncBonus;
+  }
+
+  /**
    * Helper: Convert mm:ss.xx / mm:ss.xxx into total seconds
    */
   function parseTimestampToSec(minStr, secStr, fracStr) {
@@ -558,9 +634,10 @@
         }
 
         let bestMatch = null;
+        let bestScore = 0;
 
         for (const q of queries) {
-          if (bestMatch) break;
+          if (bestMatch && bestScore >= 50) break;
           try {
             const searchUrl = `https://lrclib.net/api/search?q=${encodeURIComponent(q)}`;
             const resp = await fetch(searchUrl, { headers: clientHeaders });
@@ -568,16 +645,13 @@
               const results = await resp.json();
               if (Array.isArray(results) && results.length > 0) {
                 const candidates = results.filter(item => item && (item.syncedLyrics || item.plainLyrics));
-                if (candidates.length > 0) {
-                  const cleanLower = cleanTitle.toLowerCase();
-                  // 1. Prioritize synced lyrics matching song name
-                  bestMatch = candidates.find(item => item.syncedLyrics && (item.trackName || '').toLowerCase().includes(cleanLower))
-                    // 2. Prioritize any synced lyrics
-                    || candidates.find(item => item.syncedLyrics)
-                    // 3. Prioritize plain lyrics matching song name
-                    || candidates.find(item => item.plainLyrics && (item.trackName || '').toLowerCase().includes(cleanLower))
-                    // 4. Any candidate
-                    || candidates[0];
+                for (const item of candidates) {
+                  const score = scoreLyricsMatch(item, cleanTitle, cleanArtist, durationSec);
+                  // Strict accuracy check: minimum confidence score 35 required
+                  if (score > bestScore && score >= 35) {
+                    bestScore = score;
+                    bestMatch = item;
+                  }
                 }
               }
             }
@@ -596,6 +670,7 @@
               syncedLyrics: bestMatch.syncedLyrics || null,
               plainLyrics: bestMatch.plainLyrics || null,
               isSynced: !!bestMatch.syncedLyrics,
+              matchScore: bestScore,
               source: 'lrclib-search'
             };
             await writeCache(cacheKey, result);
@@ -644,41 +719,7 @@
       }
     }
 
-    // 5. Genius API Fallback when LRCLIB returns empty or instrumental
-    if (cleanTitle) {
-      try {
-        const geniusQuery = cleanArtist ? `${cleanTitle} ${cleanArtist}` : cleanTitle;
-        const geniusData = await queryGenius(geniusQuery);
-        if (geniusData) {
-          const dur = Math.max(30, durationSec || 180);
-          const geniusLines = [
-            { startSec: 0, endSec: 5, text: `🎵 ${geniusData.full_title}` },
-            { startSec: 5, endSec: 12, text: `✨ Verified Genius Official Track Annotation` },
-            { startSec: 12, endSec: Math.min(25, dur - 10), text: `📖 Song biography & lyric analysis available on Genius` },
-            { startSec: Math.min(25, dur - 10), endSec: dur, text: `🔗 ${geniusData.url}` }
-          ];
-
-          const result = {
-            trackId,
-            title: cleanTitle,
-            artist: cleanArtist,
-            lines: geniusLines,
-            syncedLyrics: null,
-            plainLyrics: `${geniusData.full_title}\nVerified Genius Track\n${geniusData.url}`,
-            isSynced: false,
-            source: 'genius',
-            genius: geniusData
-          };
-
-          await writeCache(cacheKey, result);
-          return result;
-        }
-      } catch (err) {
-        // Genius fallback unavailable
-      }
-    }
-
-    // 6. Final fallback when no lyrics found
+    // 5. Final fallback when no lyrics found or unverified
     return {
       trackId,
       title: cleanTitle,
@@ -687,12 +728,14 @@
       syncedLyrics: null,
       plainLyrics: null,
       isSynced: false,
-      source: 'none'
+      source: 'none',
+      message: 'No lyrics available, we work on it'
     };
   }
 
   return {
     normalizeMetadata,
+    scoreLyricsMatch,
     parseLrc,
     computeLineProgress,
     getLyrics,

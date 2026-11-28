@@ -240,18 +240,20 @@
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--text-primary);
-      color: var(--bg-canvas);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.95rem;
-      letter-spacing: -0.04em;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: url('assets/icon.svg') no-repeat center / cover;
+      box-shadow: 0 4px 16px rgba(250, 45, 72, 0.28), 0 2px 8px rgba(0, 0, 0, 0.4);
+      display: inline-block;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.2s ease;
+    }
+
+    .brand-mark:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 20px rgba(250, 45, 72, 0.42);
     }
 
     .brand-title {
@@ -720,58 +722,69 @@
 
     /* Word-Sweep Karaoke Lyric Line (Works in both Docked Rail & Full Cinema Sheet) */
     .sync-lyric {
-      font-size: 1.18rem;
+      font-size: 1.22rem;
       font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.38;
-      padding: 9px 10px;
-      border-radius: 12px;
+      letter-spacing: -0.02em;
+      line-height: 1.45;
+      padding: 10px 14px;
+      border-radius: 14px;
       cursor: pointer;
-      color: var(--text-tertiary);
-      filter: blur(0.9px);
+      color: rgba(255, 255, 255, 0.32);
+      filter: blur(0.5px);
       transform-origin: left center;
-      transition: transform 0.32s var(--spring-apple), filter 0.3s, color 0.25s, background 0.18s;
+      transition: transform 0.32s var(--spring-apple), filter 0.25s, color 0.2s, background 0.25s, box-shadow 0.25s;
+      margin-bottom: 5px;
+      position: relative;
     }
 
     .sync-lyric:hover {
       filter: blur(0);
-      color: var(--text-primary);
-      background: var(--glass-bg-hover);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateX(4px);
     }
 
     .sync-lyric.past {
-      filter: blur(0.4px);
-      color: var(--text-secondary);
-      opacity: 0.55;
+      filter: blur(0);
+      color: rgba(255, 255, 255, 0.62);
+      opacity: 0.65;
     }
 
     .sync-lyric.active {
       filter: blur(0);
-      transform: scale(1.03);
+      transform: scale(1.04) translateX(6px);
       color: transparent;
       background-image: linear-gradient(
         90deg,
-        var(--text-primary) 0%,
-        var(--text-primary) var(--line-progress, 0%),
-        var(--text-tertiary) var(--line-progress, 0%),
-        var(--text-tertiary) 100%
+        #ffffff 0%,
+        #ffffff calc(var(--line-progress, 0%) - 3%),
+        #fa2d48 var(--line-progress, 0%),
+        rgba(255, 255, 255, 0.38) calc(var(--line-progress, 0%) + 1%),
+        rgba(255, 255, 255, 0.22) 100%
       );
       -webkit-background-clip: text;
       background-clip: text;
+      background-color: rgba(250, 45, 72, 0.09);
+      box-shadow: 0 4px 24px rgba(250, 45, 72, 0.18), 0 0 1px rgba(255, 255, 255, 0.25);
+      border-left: 3.5px solid #fa2d48;
+      border-radius: 12px;
+      padding-left: 14px;
+      text-shadow: 0 0 24px rgba(250, 45, 72, 0.4);
     }
 
     .lyric-timestamp {
-      display: block;
-      font-size: 0.65rem;
-      font-weight: 600;
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
       letter-spacing: 0.04em;
-      color: var(--text-tertiary);
-      margin-bottom: 2px;
+      color: rgba(255, 255, 255, 0.3);
+      margin-right: 8px;
       font-variant-numeric: tabular-nums;
     }
 
     .sync-lyric.active .lyric-timestamp {
-      color: var(--accent);
+      color: #fa2d48;
+      text-shadow: 0 0 10px rgba(250, 45, 72, 0.6);
     }
 
     /* ============================================================
@@ -1535,22 +1548,33 @@
     }
 
     .np-right-col .sync-lyric {
-      font-size: clamp(1.4rem, 2.5vw, 2.1rem);
-      padding: 12px 14px;
+      font-size: clamp(1.45rem, 2.6vw, 2.2rem);
+      font-weight: 700;
+      padding: 14px 18px;
       color: rgba(255, 255, 255, 0.32);
+      border-radius: 16px;
+      margin-bottom: 8px;
     }
 
     .np-right-col .sync-lyric.active {
+      font-weight: 800;
       color: transparent;
       background-image: linear-gradient(
         90deg,
         #ffffff 0%,
-        #ffffff var(--line-progress, 0%),
-        rgba(255, 255, 255, 0.35) var(--line-progress, 0%),
-        rgba(255, 255, 255, 0.35) 100%
+        #ffffff calc(var(--line-progress, 0%) - 3%),
+        #fa2d48 var(--line-progress, 0%),
+        rgba(255, 255, 255, 0.40) calc(var(--line-progress, 0%) + 1%),
+        rgba(255, 255, 255, 0.22) 100%
       );
       -webkit-background-clip: text;
       background-clip: text;
+      text-shadow: 0 0 36px rgba(250, 45, 72, 0.45);
+      transform: scale(1.05) translateX(10px);
+      background-color: rgba(250, 45, 72, 0.08);
+      box-shadow: 0 6px 30px rgba(250, 45, 72, 0.20), 0 0 1px rgba(255, 255, 255, 0.3);
+      border-left: 4.5px solid #fa2d48;
+      padding-left: 20px;
     }
 
     .queue-item {
@@ -2233,7 +2257,7 @@
     <aside class="sidebar liquid-glass">
       <div class="sidebar-brand">
         <div class="brand-lockup" onclick="switchView('home')">
-          <div class="brand-mark">VD</div>
+          <div class="brand-mark" title="V Music by VD" aria-label="V Music by VD"></div>
           <div style="min-width: 0;">
             <span class="brand-title" style="display: block; font-size: 0.98rem; line-height: 1.1;">V Music by VD</span>
             <span id="userStatusTag" onclick="showUpdatePopup()" title="Click to view update details" style="cursor: pointer;" style="font-size: 0.67rem; color: var(--text-tertiary);">Guest Session</span>
@@ -2365,7 +2389,7 @@
       <!-- MOBILE LIQUID GLASS HEADER -->
       <header class="mobile-header liquid-glass">
         <div class="brand-lockup" onclick="switchView('home')">
-          <div class="brand-mark">VD</div>
+          <div class="brand-mark" title="V Music by VD" aria-label="V Music by VD"></div>
           <span class="brand-title" style="font-size: 0.98rem;">V Music by VD</span>
         </div>
         <div style="display: flex; align-items: center; gap: 4px;">
@@ -2657,7 +2681,7 @@
           <div style="font-size: 1.18rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em;">V Music by VD • Systems Live</div>
           <div style="font-size: 0.74rem; color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
             <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; display: inline-block;"></span>
-            v3.6.4 Architectural Update Active
+            v3.6.5 All-New Logo & Synced Lyrics Active
           </div>
         </div>
       </div>
@@ -2802,7 +2826,7 @@
       const modal = document.getElementById("updateWelcomeModal");
       if (modal) modal.classList.remove("open");
       try {
-        localStorage.setItem("vmusic_update_popup_seen", "3.6.4");
+        localStorage.setItem("vmusic_update_popup_seen", "3.6.5");
       } catch (e) {}
       if (startMusic && !isPlaying) {
         playTrack(0);
@@ -2899,7 +2923,12 @@
             },
             onError: (err) => {
               console.warn("YouTube player error:", err);
-              fallbackToSyntheticAudio(tracks[currentTrackIndex]);
+              const curTrack = tracks[currentTrackIndex];
+              if (typeof handlePlaybackFailure === "function") {
+                handlePlaybackFailure(curTrack, err);
+              } else {
+                fallbackToSyntheticAudio(curTrack);
+              }
             }
           }
         });
@@ -3336,11 +3365,66 @@
     /* Real HTML5 Audio Element & Background Playback Engine */
     const audioPlayer = document.getElementById("audioPlayer");
 
+    function handlePlaybackFailure(t, err) {
+      if (!t) return;
+      console.warn("Handling playback failure for track:", t.title, err);
+      // 1. If audio preview stream exists, seamlessly switch to HTML5 audio player
+      if (t.streamUrl && t.streamUrl.length > 5) {
+        currentPlaybackEngine = "audio";
+        if (audioPlayer) {
+          audioPlayer.src = t.streamUrl;
+          audioPlayer.currentTime = currentSeconds || 0;
+          audioPlayer.play().then(() => {
+            isPlaying = true;
+            updatePlayIcons(true);
+            showToast(`Switched to high-fidelity audio stream`);
+          }).catch(() => fallbackToAlternativeVideo(t));
+        }
+        return;
+      }
+
+      // 2. Otherwise search for alternative working audio/video stream
+      fallbackToAlternativeVideo(t);
+    }
+
+    function fallbackToAlternativeVideo(t) {
+      if (!t || t._fallbackTried) {
+        showToast("Audio stream unavailable, advancing to next track...");
+        setTimeout(() => nextTrack(), 1200);
+        return;
+      }
+      t._fallbackTried = true;
+      showToast(`Connecting alternative stream for ${t.title}...`);
+      fetch(`/api/search?q=${encodeURIComponent(t.title + ' ' + (t.artist || '') + ' audio')}&originalOnly=false`)
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.results && data.results.length > 0) {
+            const currentVid = t.videoId || t.ytId;
+            const alt = data.results.find(r => r.videoId && r.videoId !== currentVid);
+            if (alt && alt.videoId) {
+              t.videoId = alt.videoId;
+              t.ytId = alt.videoId;
+              if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+                ytPlayer.loadVideoById(alt.videoId);
+                ytPlayer.playVideo();
+                showToast(`Audio stream restored`);
+                return;
+              }
+            }
+          }
+          nextTrack();
+        })
+        .catch(() => {
+          nextTrack();
+        });
+    }
+
     function fallbackToSyntheticAudio(t) {
       try {
         ensureAudioCtx();
         syncSynthEngine();
       } catch (e) {}
+      handlePlaybackFailure(t, "Playback error");
     }
 
     if (audioPlayer) {
@@ -3793,7 +3877,15 @@
     function renderLyricsHTML(track) {
       const lyrics = track.lyrics || [];
       if (!lyrics.length) {
-        return `<div style="padding: 26px 12px; color: var(--text-tertiary); font-size: 0.92rem; font-style: italic; text-align: center;">Instrumental / No synced lyrics available</div>`;
+        return `
+          <div class="no-lyrics-placeholder" style="padding: 42px 16px; text-align: center; color: var(--text-tertiary);">
+            <div style="width: 48px; height: 48px; margin: 0 auto 14px auto; border-radius: 14px; background: rgba(250, 45, 72, 0.08); border: 1px solid rgba(250, 45, 72, 0.22); display: flex; align-items: center; justify-content: center; color: var(--accent-primary);">
+              <i data-lucide="music-2" style="width: 22px; height: 22px;"></i>
+            </div>
+            <div style="font-size: 0.98rem; font-weight: 700; color: var(--text-primary); margin-bottom: 5px; letter-spacing: -0.01em;">No lyrics available, we work on it</div>
+            <div style="font-size: 0.78rem; color: var(--text-tertiary); max-width: 260px; margin: 0 auto; line-height: 1.45;">Real-time synchronized lyrics are being processed for this track.</div>
+          </div>
+        `;
       }
       return lyrics.map((l, i) => {
         const startSec = typeof l.startSec === "number" ? l.startSec : (l.t || 0);
@@ -3817,6 +3909,9 @@
         const sheetRight = document.getElementById("sheetRightPanel");
         if (sheetRight) sheetRight.innerHTML = renderLyricsHTML(t);
       }
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        try { window.lucide.createIcons(); } catch (e) {}
+      }
       syncLyricsVisuals(true);
     }
 
@@ -3825,7 +3920,7 @@
       const lyrics = t.lyrics || [];
       if (!lyrics.length) {
         const miniSub = document.getElementById("miniArtist");
-        if (miniSub) miniSub.textContent = `${t.artist} — ${t.album}`;
+        if (miniSub) miniSub.textContent = `No lyrics available, we work on it`;
         return;
       }
 
@@ -4180,10 +4275,7 @@
           try { ytPlayer.pauseVideo(); } catch (e) {}
         }
         let src = t.streamUrl || t.src;
-        if (!src) {
-          src = "https://actions.google.com/sounds/v1/water/rain_heavy.ogg";
-        }
-        if (audioPlayer) {
+        if (src && audioPlayer) {
           audioPlayer.src = src;
           audioPlayer.currentTime = 0;
           audioPlayer.play().then(() => {
@@ -4191,8 +4283,28 @@
             updatePlayIcons(true);
           }).catch((err) => {
             console.warn("Audio play issue, fallback:", err);
-            fallbackToSyntheticAudio(t);
+            handlePlaybackFailure(t, err);
           });
+        } else {
+          // Track has no videoId and no streamUrl: auto-resolve immediately via search
+          showToast(`Connecting audio for ${t.title}...`);
+          fetch(`/api/search?q=${encodeURIComponent(t.title + ' ' + (t.artist || ''))}&originalOnly=true`)
+            .then(r => r.json())
+            .then(data => {
+              if (data && data.results && data.results.length > 0) {
+                const matched = data.results.find(r => r.videoId) || data.results[0];
+                if (matched && matched.videoId) {
+                  t.videoId = matched.videoId;
+                  t.ytId = matched.videoId;
+                  if (currentTrackIndex === idx) {
+                    playTrack(idx);
+                  }
+                  return;
+                }
+              }
+              handlePlaybackFailure(t, "Stream not found");
+            })
+            .catch(err => handlePlaybackFailure(t, err));
         }
       }
 
@@ -4206,11 +4318,22 @@
         window.VMusicLyricsService.getLyrics(t).then((res) => {
           if (res && Array.isArray(res.lines) && res.lines.length > 0) {
             t.lyrics = res.lines;
-            if (currentTrackIndex === idx) {
-              renderDockedAndCinemaLyrics();
-            }
+            t.isSynced = !!res.isSynced;
+          } else {
+            t.lyrics = [];
+            t.isSynced = false;
           }
-        }).catch((err) => console.warn("Lyrics fetch notice:", err));
+          if (currentTrackIndex === idx) {
+            renderDockedAndCinemaLyrics();
+          }
+        }).catch((err) => {
+          console.warn("Lyrics fetch notice:", err);
+          t.lyrics = [];
+          t.isSynced = false;
+          if (currentTrackIndex === idx) {
+            renderDockedAndCinemaLyrics();
+          }
+        });
       }
     }
 

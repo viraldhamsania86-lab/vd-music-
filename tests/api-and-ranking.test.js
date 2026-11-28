@@ -324,7 +324,7 @@ function createMockRes() {
   const streamHandler = require(path.join(__dirname, '../api/stream.js'));
   const indexHandler = require(path.join(__dirname, '../api/index.js'));
 
-  await runAsyncTest('api/health.js: Returns HTTP 200 with online status, version 3.6.4, and Vercel platform', async () => {
+  await runAsyncTest('api/health.js: Returns HTTP 200 with online status, version 3.6.5, and Vercel platform', async () => {
     const req = createMockReq({ method: 'GET', url: '/api/health' });
     const res = createMockRes();
     await healthHandler(req, res);
@@ -334,7 +334,7 @@ function createMockRes() {
     const body = res.jsonBody;
     assert.strictEqual(body.status, 'online');
     assert.strictEqual(body.app, 'V Music by VD');
-    assert.strictEqual(body.version, '3.6.4');
+    assert.strictEqual(body.version, '3.6.5');
     assert.strictEqual(body.platform, 'Vercel Serverless');
     assert.ok(Array.isArray(body.features));
   });
@@ -387,7 +387,7 @@ function createMockRes() {
     assert.strictEqual(res.statusCode, 200);
     const body = res.jsonBody;
     assert.strictEqual(body.app, 'V Music by VD');
-    assert.strictEqual(body.version, '3.6.4');
+    assert.strictEqual(body.version, '3.6.5');
     assert.ok(body.platforms.android.filename === 'vmusicbyvd.apk');
     assert.ok(body.platforms.windows.filename === 'vmusicbyvd.exe');
     assert.ok(body.platforms.macos.filename === 'vmusicbyvd-mac.zip');

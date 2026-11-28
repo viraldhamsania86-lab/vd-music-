@@ -1,35 +1,117 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
+    <!-- Background Gradient: Deep Obsidian Smoked Glass -->
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7c3aed"/>
-      <stop offset="50%" stop-color="#a855f7"/>
-      <stop offset="100%" stop-color="#c084fc"/>
+      <stop offset="0%" stop-color="#0c0d14"/>
+      <stop offset="45%" stop-color="#141422"/>
+      <stop offset="100%" stop-color="#07070a"/>
     </linearGradient>
-    <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e2d5f0"/>
+
+    <!-- Electric Crimson & Coral Gradient -->
+    <linearGradient id="vMusicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff334b"/>
+      <stop offset="32%" stop-color="#fa2d48"/>
+      <stop offset="70%" stop-color="#ff5e72"/>
+      <stop offset="100%" stop-color="#ff8598"/>
     </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
+
+    <!-- Glass Specular Highlight -->
+    <linearGradient id="glassGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Core Audio Beam Gradient -->
+    <linearGradient id="waveGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#fa2d48"/>
+      <stop offset="50%" stop-color="#ff6b85"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+
+    <!-- Deep Ambient Glow Filters -->
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12" result="blur1"/>
+      <feGaussianBlur stdDeviation="24" result="blur2"/>
       <feMerge>
-        <feMergeNode in="blur"/>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
+
+    <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <radialGradient id="centerAura" cx="50%" cy="45%" r="48%">
+      <stop offset="0%" stop-color="#fa2d48" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#8b5cf6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- Rounded background -->
-  <rect width="100" height="100" rx="22" fill="url(#bgGrad)"/>
-  <!-- Subtle inner glow ring -->
-  <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-  <!-- "V" letter stylized as sound wave -->
-  <path d="M30 28 L50 72 L70 28" fill="none" stroke="url(#noteGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
-  <!-- Music note accent dots -->
-  <circle cx="30" cy="26" r="4" fill="white" opacity="0.9"/>
-  <circle cx="70" cy="26" r="4" fill="white" opacity="0.9"/>
-  <!-- Small equalizer bars at bottom -->
-  <rect x="38" y="80" width="3" height="8" rx="1.5" fill="white" opacity="0.6"/>
-  <rect x="44" y="76" width="3" height="12" rx="1.5" fill="white" opacity="0.7"/>
-  <rect x="50" y="78" width="3" height="10" rx="1.5" fill="white" opacity="0.6"/>
-  <rect x="56" y="74" width="3" height="14" rx="1.5" fill="white" opacity="0.8"/>
-  <rect x="62" y="79" width="3" height="9" rx="1.5" fill="white" opacity="0.6"/>
+
+  <!-- Outer Rounded Squircle Canvas -->
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="url(#bgGrad)"/>
+  
+  <!-- Subtle Crimson Ambient Back-glow Aura -->
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="url(#centerAura)"/>
+
+  <!-- Liquid Glass Upper Bevel Reflection -->
+  <path d="M 6 120 C 6 56 56 6 120 6 L 392 6 C 456 6 506 56 506 120 C 506 175 410 232 256 232 C 102 232 6 175 6 120 Z" fill="url(#glassGloss)"/>
+
+  <!-- Audiophile Vinyl Grooves / Acoustic Sound Rings -->
+  <circle cx="256" cy="246" r="180" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1.5"/>
+  <circle cx="256" cy="246" r="144" fill="none" stroke="rgba(250,45,72,0.07)" stroke-width="1.5"/>
+  <circle cx="256" cy="246" r="108" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1.2"/>
+  <circle cx="256" cy="246" r="72" fill="none" stroke="rgba(250,45,72,0.07)" stroke-width="1"/>
+
+  <!-- Dynamic Equalizer Sound Waves behind the V -->
+  <g opacity="0.4">
+    <rect x="146" y="220" width="8" height="42" rx="4" fill="#fa2d48"/>
+    <rect x="168" y="190" width="8" height="74" rx="4" fill="#fa2d48"/>
+    <rect x="190" y="165" width="8" height="106" rx="4" fill="#ff536a"/>
+    <rect x="212" y="195" width="8" height="80" rx="4" fill="#ff536a"/>
+    
+    <rect x="292" y="195" width="8" height="80" rx="4" fill="#ff536a"/>
+    <rect x="314" y="165" width="8" height="106" rx="4" fill="#ff536a"/>
+    <rect x="336" y="190" width="8" height="74" rx="4" fill="#fa2d48"/>
+    <rect x="358" y="220" width="8" height="42" rx="4" fill="#fa2d48"/>
+  </g>
+
+  <!-- Central Dynamic Floating Sound Wave Bars -->
+  <g filter="url(#subtleGlow)">
+    <rect x="245" y="138" width="9" height="96" rx="4.5" fill="url(#waveGrad)"/>
+    <rect x="258" y="138" width="9" height="96" rx="4.5" fill="url(#waveGrad)"/>
+  </g>
+
+  <!-- MASTER "V" GLYPH: Sculpted Geometric & Fluid Acoustic Beams -->
+  <!-- Shadow Underlay -->
+  <path d="M 120 126 L 256 376 L 392 126 L 338 126 L 256 288 L 174 126 Z" fill="#000000" opacity="0.6" filter="url(#subtleGlow)"/>
+
+  <!-- Left Sonic Beam (Solid Crimson Power) -->
+  <path d="M 116 122 C 123 122 130 126 134 133 L 256 372 L 218 372 L 98 135 C 94 127 101 122 116 122 Z" fill="url(#vMusicGrad)" filter="url(#subtleGlow)"/>
+
+  <!-- Right Sonic Beam (Ascending Sonic Frequency) -->
+  <path d="M 396 122 C 389 122 382 126 378 133 L 256 372 L 294 372 L 414 135 C 418 127 411 122 396 122 Z" fill="url(#vMusicGrad)" filter="url(#subtleGlow)"/>
+
+  <!-- Apex Acoustic Pulse Cap at Vertex -->
+  <circle cx="256" cy="372" r="14" fill="#ffffff" filter="url(#neonGlow)"/>
+  <circle cx="256" cy="372" r="8" fill="#fa2d48"/>
+
+  <!-- Left & Right Wing Sound Disc Beads -->
+  <circle cx="112" cy="128" r="10" fill="#ffffff" filter="url(#subtleGlow)"/>
+  <circle cx="112" cy="128" r="6" fill="#fa2d48"/>
+  
+  <circle cx="400" cy="128" r="10" fill="#ffffff" filter="url(#subtleGlow)"/>
+  <circle cx="400" cy="128" r="6" fill="#fa2d48"/>
+
+  <!-- Bottom Monogram "VD" Signature / High Fidelity Subtitle -->
+  <text x="256" y="424" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="28" letter-spacing="6" fill="#ffffff" opacity="0.95">V MUSIC</text>
+  <text x="256" y="452" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="14" letter-spacing="5" fill="#fa2d48">BY VD</text>
+
+  <!-- Luminous Perimeter Edge Stroke -->
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="none" stroke="url(#vMusicGrad)" stroke-width="2.5" opacity="0.45"/>
+  <rect x="7" y="7" width="498" height="498" rx="111" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
 </svg>

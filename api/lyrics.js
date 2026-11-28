@@ -135,19 +135,21 @@ function fetchFromLrclib(cleanTitle, cleanArtist, duration) {
             try {
               const list = JSON.parse(sData);
               if (Array.isArray(list) && list.length > 0) {
-                // Prioritize synced lyrics, matching cleanTitle
-                const cleanLower = cleanTitle.toLowerCase();
-                const syncedMatch = list.find(it => it.syncedLyrics && (it.trackName || '').toLowerCase().includes(cleanLower));
-                if (syncedMatch) return sResolve(syncedMatch);
-
-                const anySynced = list.find(it => it.syncedLyrics);
-                if (anySynced) return sResolve(anySynced);
-
-                const plainMatch = list.find(it => it.plainLyrics && (it.trackName || '').toLowerCase().includes(cleanLower));
-                if (plainMatch) return sResolve(plainMatch);
-
-                const anyPlain = list.find(it => it.plainLyrics);
-                if (anyPlain) return sResolve(anyPlain);
+                // Strict accuracy & sync duration scoring via LyricsService.scoreLyricsMatch
+                let bestMatch = null;
+                let bestScore = 0;
+                for (const it of list) {
+                  if (it && (it.syncedLyrics || it.plainLyrics)) {
+                    const score = typeof LyricsService.scoreLyricsMatch === 'function'
+                      ? LyricsService.scoreLyricsMatch(it, cleanTitle, validArtist, duration)
+                      : (it.trackName && it.trackName.toLowerCase().includes(cleanTitle.toLowerCase()) ? 50 : 0);
+                    if (score > bestScore && score >= 35) {
+                      bestScore = score;
+                      bestMatch = it;
+                    }
+                  }
+                }
+                if (bestMatch) return sResolve(bestMatch);
               }
             } catch (e) {}
             sResolve(null);
@@ -252,21 +254,17 @@ async function fetchLyrics(trackTitle, artistName, duration = 0) {
         if (actualLyrics && actualLyrics.length > 20) {
           response.plainLyrics = actualLyrics;
           response.source = 'Genius Lyrics';
-        } else {
-          response.plainLyrics = `[00:00.00] ${geniusData.full_title}\n[00:04.00] Verified Genius Track • Official Annotation Available\n[00:08.00] Lyrics & Song Bio: ${geniusData.url}\n[00:15.00] V Music by VD High-Fidelity Audio Active.`;
-          response.source = 'Genius';
         }
-      } catch (err) {
-        response.plainLyrics = `[00:00.00] ${geniusData.full_title}\n[00:04.00] Verified Genius Track • Official Annotation Available\n[00:08.00] Lyrics & Song Bio: ${geniusData.url}\n[00:15.00] V Music by VD High-Fidelity Audio Active.`;
-        response.source = 'Genius';
-      }
+      } catch (err) {}
     }
   }
 
-  // 3. Ambient fallback if neither source had text
+  // 3. Clean fallback when neither source has verified lyrics
   if (!response.syncedLyrics && !response.plainLyrics) {
-    response.plainLyrics = `[00:00.00] V Music by VD • High Fidelity Smoked Glass Player\n[00:04.00] Track: ${cleanTitle}\n[00:08.00] Artist: ${cleanArtist || 'Original Artist'}\n[00:14.00] Feel the Acoustic Flow & Spatial Frequency Active.\n[00:22.00] Enjoy high-fidelity listening.`;
-    response.source = 'VMusic Fallback';
+    response.syncedLyrics = null;
+    response.plainLyrics = null;
+    response.source = 'none';
+    response.message = 'No lyrics available, we work on it';
   }
 
   return response;

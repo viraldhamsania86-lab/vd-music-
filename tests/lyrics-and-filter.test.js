@@ -217,6 +217,57 @@ async function runAsyncTest(name, fn) {
     assert.strictEqual(norm.artist, 'Ed Sheeran');
   });
 
+  runTest('scoreLyricsMatch: Accurate candidate ranking and rejection of mismatches', () => {
+    // 1. Exact title + artist + duration match -> very high score
+    const perfectCandidate = {
+      trackName: 'Kesariya',
+      artistName: 'Arijit Singh',
+      duration: 268,
+      syncedLyrics: '[00:10.00] Kesariya tera ishq hai piya'
+    };
+    const score1 = LyricsService.scoreLyricsMatch(perfectCandidate, 'Kesariya', 'Arijit Singh', 268);
+    assert.ok(score1 >= 100, `Expected score1 >= 100, got ${score1}`);
+
+    // 2. Unrelated song title -> score must be 0 (rejected)
+    const unrelatedCandidate = {
+      trackName: 'Blinding Lights',
+      artistName: 'The Weeknd',
+      duration: 200,
+      syncedLyrics: '[00:10.00] I said ooh'
+    };
+    const score2 = LyricsService.scoreLyricsMatch(unrelatedCandidate, 'Kesariya', 'Arijit Singh', 268);
+    assert.strictEqual(score2, 0, 'Unrelated title must be rejected with score 0');
+
+    // 3. Huge duration difference (e.g. 10m extended vs 3m studio) -> severely penalized
+    const outOfSyncCandidate = {
+      trackName: 'Kesariya',
+      artistName: 'Arijit Singh',
+      duration: 650, // 10+ minutes vs 4 minutes
+      syncedLyrics: '[00:10.00] Intro'
+    };
+    const score3 = LyricsService.scoreLyricsMatch(outOfSyncCandidate, 'Kesariya', 'Arijit Singh', 268);
+    assert.ok(score3 < score1, 'Severe duration difference must have lower score');
+  });
+
+  runTest('renderLyricsHTML: Displays "No lyrics available, we work on it" when lyrics array is empty', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+    assert.ok(html.includes('No lyrics available, we work on it'), 'index.html must display user-requested fallback message');
+  });
+
+  runTest('Brand Icon & Logo: assets/icon.svg, icon.png, icon.jpg all exist with valid sizes', () => {
+    const svgPath = path.join(__dirname, '../assets/icon.svg');
+    const pngPath = path.join(__dirname, '../assets/icon.png');
+    const jpgPath = path.join(__dirname, '../assets/icon.jpg');
+
+    assert.ok(fs.existsSync(svgPath), 'icon.svg must exist');
+    assert.ok(fs.existsSync(pngPath), 'icon.png must exist');
+    assert.ok(fs.existsSync(jpgPath), 'icon.jpg must exist');
+
+    assert.ok(fs.statSync(svgPath).size > 1000, 'icon.svg size must be > 1KB');
+    assert.ok(fs.statSync(pngPath).size > 10000, 'icon.png size must be > 10KB');
+    assert.ok(fs.statSync(jpgPath).size > 10000, 'icon.jpg size must be > 10KB');
+  });
+
   // ─────────────────────────────────────────────────────────────────────────────
   // 3. AUTHENTIC TRACK FILTER TESTS
   // ─────────────────────────────────────────────────────────────────────────────

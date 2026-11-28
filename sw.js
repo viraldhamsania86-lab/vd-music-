@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmusic-offline-v3.6.4-clean-home';
+const CACHE_NAME = 'vmusic-offline-v3.6.5-logo';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -38,7 +38,9 @@ const ASSETS_TO_CACHE = [
   './js/offline.js',
   './js/main.js',
   './js/autoupdate.js',
-  './assets/icon.svg'
+  './assets/icon.svg',
+  './assets/icon.png',
+  './assets/icon.jpg'
 ];
 
 // Message listener for skipWaiting and client communication
@@ -55,7 +57,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching App Shell and Assets (v3.6.4)');
+      console.log('[Service Worker] Caching App Shell and Assets (v3.6.5)');
       return cache.addAll(ASSETS_TO_CACHE);
     }).then(async () => {
       // Notify active clients that new cache is installed
@@ -64,7 +66,7 @@ self.addEventListener('install', (event) => {
         for (const client of clients) {
           client.postMessage({
             type: 'SW_INSTALLED',
-            version: '3.6.4',
+            version: '3.6.5',
             cacheName: CACHE_NAME
           });
         }
@@ -92,7 +94,7 @@ self.addEventListener('activate', (event) => {
         for (const client of clients) {
           client.postMessage({
             type: 'SW_ACTIVATED',
-            version: '3.6.4',
+            version: '3.6.5',
             cacheName: CACHE_NAME
           });
         }

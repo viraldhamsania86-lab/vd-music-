@@ -1,9 +1,9 @@
 {
-  "versionCode": 50,
-  "versionName": "3.6.4",
+  "versionCode": 51,
+  "versionName": "3.6.5",
   "majorUpdate": true,
   "releaseDate": "2026-11-28",
-  "releaseNotes": "Clean Home Experience & Seamless PC Search: Minimalist clean Home screen featuring your Liked Songs, eliminated clutter, resolved PC desktop search focus & immediate verified results rendering.",
+  "releaseNotes": "All-New Obsidian Liquid Glass Logo & Precision Lyrics Sync Engine: High-fidelity master vector icon across web & Android apps, strict title & duration lyric accuracy scoring to eliminate mismatching, and graceful 'No lyrics available, we work on it' real-time indicator.",
   "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
   "webUrl": "https://vmusicbyvd.vercel.app"
 }
