@@ -13,8 +13,8 @@
 
   // Current client version configuration
   const APP_CONFIG = {
-    versionName: '3.6.5',
-    versionCode: 51,
+    versionName: '3.6.6',
+    versionCode: 52,
     checkIntervalMs: 15 * 60 * 1000, // 15 minutes
     visibilityThrottleMs: 5 * 60 * 1000, // 5 minutes
     versionJsonUrl: './version.json'

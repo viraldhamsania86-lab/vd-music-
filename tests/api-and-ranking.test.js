@@ -387,7 +387,7 @@ function createMockRes() {
     assert.strictEqual(res.statusCode, 200);
     const body = res.jsonBody;
     assert.strictEqual(body.app, 'V Music by VD');
-    assert.strictEqual(body.version, '3.6.5');
+    assert.strictEqual(body.version, '3.6.6');
     assert.ok(body.platforms.android.filename === 'vmusicbyvd.apk');
     assert.ok(body.platforms.windows.filename === 'vmusicbyvd.exe');
     assert.ok(body.platforms.macos.filename === 'vmusicbyvd-mac.zip');

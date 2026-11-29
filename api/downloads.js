@@ -16,15 +16,15 @@ module.exports = async (req, res) => {
 
   const payload = {
     app: "V Music by VD",
-    version: "3.6.5",
-    releaseDate: "2026-11-28",
+    version: "3.6.6",
+    releaseDate: "2026-11-29",
     tagline: "Architectural smoked Liquid Glass music player",
     platforms: {
       android: {
         name: "Android App (.apk)",
         filename: "vmusicbyvd.apk",
         url: "/vmusicbyvd.apk",
-        size: 31783152,
+        size: 31709286,
         minSdk: "Android 8.0 (Oreo)",
         features: ["Background audio", "MediaSession notification", "Lock screen lyrics", "Auto-start automotive support"],
         description: "Official Android APK package with foreground audio service."
@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
         name: "Windows Desktop (.exe)",
         filename: "vmusicbyvd.exe",
         url: "/vmusicbyvd.exe",
-        size: 94474773,
+        size: 94233017,
         os: "Windows 10 / 11 (64-bit)",
         features: ["Native media keys", "Smoked glass UI", "Taskbar mini-controls", "Hardware accelerated rendering"],
         description: "Standalone high-fidelity player for Windows."
