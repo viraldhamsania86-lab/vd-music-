@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="V Music">
   <meta name="application-name" content="V Music">
-  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <link rel="apple-touch-icon" href="assets/icon.jpg">
+  <link rel="icon" type="image/png" href="assets/icon.png?v=3.6.6">
+  <link rel="apple-touch-icon" href="assets/icon.jpg?v=3.6.6">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,10 +35,10 @@
   <style>
 
     :root {
-      /* Restrained Pro Audio Palette — Zero AI-Slop Gradients */
-      --accent: #fa2d48;
-      --accent-hover: #ff455e;
-      --accent-soft: rgba(250, 45, 72, 0.14);
+      /* Restrained Pro Audio Palette — Pure White Accent on Obsidian Glass */
+      --accent: #ffffff;
+      --accent-hover: #e5e5ea;
+      --accent-soft: rgba(255, 255, 255, 0.12);
 
       /* Architectural Smoked Obsidian Liquid Glass (Dark Default) */
       --bg-canvas: #08080a;
@@ -85,6 +85,10 @@
 
     /* Clean Architectural Frosted Glass (Light Mode) */
     [data-theme="light"] {
+      --accent: #141416;
+      --accent-hover: #2c2c30;
+      --accent-soft: rgba(20, 20, 22, 0.10);
+
       --bg-canvas: #eceef3;
       --glass-bg: rgba(255, 255, 255, 0.68);
       --glass-bg-elevated: rgba(255, 255, 255, 0.86);
@@ -243,8 +247,8 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: url('assets/icon.svg') no-repeat center / cover;
-      box-shadow: 0 4px 16px rgba(250, 45, 72, 0.28), 0 2px 8px rgba(0, 0, 0, 0.4);
+      background: url('assets/logo.png?v=3.6.6') no-repeat center / cover;
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.4);
       display: inline-block;
       flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -253,7 +257,7 @@
 
     .brand-mark:hover {
       transform: scale(1.04);
-      box-shadow: 0 6px 20px rgba(250, 45, 72, 0.42);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.24);
     }
 
     .brand-title {
@@ -758,18 +762,18 @@
         90deg,
         #ffffff 0%,
         #ffffff calc(var(--line-progress, 0%) - 3%),
-        #fa2d48 var(--line-progress, 0%),
+        #e5e5ea var(--line-progress, 0%),
         rgba(255, 255, 255, 0.38) calc(var(--line-progress, 0%) + 1%),
         rgba(255, 255, 255, 0.22) 100%
       );
       -webkit-background-clip: text;
       background-clip: text;
-      background-color: rgba(250, 45, 72, 0.09);
-      box-shadow: 0 4px 24px rgba(250, 45, 72, 0.18), 0 0 1px rgba(255, 255, 255, 0.25);
-      border-left: 3.5px solid #fa2d48;
+      background-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 4px 24px rgba(255, 255, 255, 0.14), 0 0 1px rgba(255, 255, 255, 0.25);
+      border-left: 3.5px solid #ffffff;
       border-radius: 12px;
       padding-left: 14px;
-      text-shadow: 0 0 24px rgba(250, 45, 72, 0.4);
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
     }
 
     .lyric-timestamp {
@@ -783,8 +787,8 @@
     }
 
     .sync-lyric.active .lyric-timestamp {
-      color: #fa2d48;
-      text-shadow: 0 0 10px rgba(250, 45, 72, 0.6);
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.42);
     }
 
     /* ============================================================
@@ -1072,7 +1076,7 @@
     }
 
     .album-card:hover .card-play-fab { opacity: 1; transform: translateY(0) scale(1); }
-    .card-play-fab:hover { background: var(--accent); border-color: var(--accent); }
+    .card-play-fab:hover { background: var(--accent); border-color: var(--accent); color: #08080a; }
 
     .album-title {
       font-size: 0.87rem;
@@ -1563,17 +1567,17 @@
         90deg,
         #ffffff 0%,
         #ffffff calc(var(--line-progress, 0%) - 3%),
-        #fa2d48 var(--line-progress, 0%),
+        #e5e5ea var(--line-progress, 0%),
         rgba(255, 255, 255, 0.40) calc(var(--line-progress, 0%) + 1%),
         rgba(255, 255, 255, 0.22) 100%
       );
       -webkit-background-clip: text;
       background-clip: text;
-      text-shadow: 0 0 36px rgba(250, 45, 72, 0.45);
+      text-shadow: 0 0 36px rgba(255, 255, 255, 0.38);
       transform: scale(1.05) translateX(10px);
-      background-color: rgba(250, 45, 72, 0.08);
-      box-shadow: 0 6px 30px rgba(250, 45, 72, 0.20), 0 0 1px rgba(255, 255, 255, 0.3);
-      border-left: 4.5px solid #fa2d48;
+      background-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 30px rgba(255, 255, 255, 0.16), 0 0 1px rgba(255, 255, 255, 0.3);
+      border-left: 4.5px solid #ffffff;
       padding-left: 20px;
     }
 
@@ -1871,7 +1875,7 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: #fa2d48;
+      background: #ffffff;
       border: 2px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
@@ -1879,7 +1883,7 @@
       font-family: "JetBrains Mono", monospace;
       font-size: 0.62rem;
       font-weight: 700;
-      color: #fff;
+      color: #08080a;
       position: relative;
       z-index: 2;
     }
@@ -1912,7 +1916,7 @@
       margin-bottom: 8px;
       text-shadow:
         0 0 18px rgba(255, 255, 255, 0.42),
-        0 0 38px rgba(250, 45, 72, 0.36);
+        0 0 38px rgba(255, 255, 255, 0.24);
       animation: vdTitleGlow 3.2s ease-in-out infinite alternate;
     }
 
@@ -1920,12 +1924,12 @@
       0% {
         text-shadow:
           0 0 14px rgba(255, 255, 255, 0.32),
-          0 0 28px rgba(250, 45, 72, 0.24);
+          0 0 28px rgba(255, 255, 255, 0.18);
       }
       100% {
         text-shadow:
           0 0 24px rgba(255, 255, 255, 0.58),
-          0 0 48px rgba(250, 45, 72, 0.48);
+          0 0 48px rgba(255, 255, 255, 0.36);
       }
     }
 
@@ -2019,13 +2023,13 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #fa2d48, #9333ea);
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.72rem;
       font-weight: 700;
-      color: #fff;
+      color: #08080a;
       flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.2);
       overflow: hidden;
@@ -2066,9 +2070,9 @@
       flex-shrink: 0;
     }
     .signout-btn:hover {
-      background: rgba(250, 45, 72, 0.2);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
-      border-color: rgba(250, 45, 72, 0.45);
+      border-color: rgba(255, 255, 255, 0.36);
     }
 
     /* Originals Only Micro-Animated Slide Button */
@@ -2144,8 +2148,8 @@
       transition: background-color 0.3s, box-shadow 0.3s;
     }
     .slide-toggle-track.show-all .slide-dot {
-      background: #fa2d48;
-      box-shadow: 0 0 8px #fa2d48;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
     }
 
     /* VDAI Smart Recommendations */
@@ -2155,9 +2159,9 @@
       letter-spacing: 0.05em;
       padding: 2px 7px;
       border-radius: 6px;
-      background: linear-gradient(135deg, #fa2d48, #9333ea);
-      color: #fff;
-      box-shadow: 0 0 10px rgba(250, 45, 72, 0.4);
+      background: #ffffff;
+      color: #08080a;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
     }
 
 
@@ -2177,8 +2181,9 @@
       background: rgba(255, 255, 255, 0.07);
     }
     .btn-start-listening:hover {
-      background: #ff455e !important;
-      box-shadow: 0 6px 24px rgba(250, 45, 72, 0.6) !important;
+      background: #e5e5ea !important;
+      color: #08080a !important;
+      box-shadow: 0 6px 24px rgba(255, 255, 255, 0.38) !important;
       transform: translateY(-1px);
     }
 
@@ -2276,7 +2281,7 @@
       <div class="sidebar-search" style="display: flex; align-items: center;">
         <i data-lucide="search" class="s-icon" style="width: 14px; height: 14px;"></i>
         <input type="text" id="desktopSearchInput" placeholder="Search verified tracks..." oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter') executeSearch()" style="padding-right: 36px;">
-        <button class="btn-search-icon" onclick="executeSearch()" title="Search (Enter)" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: var(--accent); color: #fff; border: none; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(250, 45, 72, 0.4);">
+        <button class="btn-search-icon" onclick="executeSearch()" title="Search (Enter)" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: var(--accent); color: #08080a; border: none; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(255, 255, 255, 0.28);">
           <i data-lucide="arrow-right" style="width: 12px; height: 12px;"></i>
         </button>
       </div>
@@ -2676,7 +2681,7 @@
       </button>
 
       <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #fa2d48, #9333ea); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; color: #fff; box-shadow: 0 0 22px rgba(250, 45, 72, 0.55); flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25);">VD</div>
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; color: #08080a; box-shadow: 0 0 22px rgba(255, 255, 255, 0.32); flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25);">VD</div>
         <div>
           <div style="font-size: 1.18rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em;">V Music by VD • Systems Live</div>
           <div style="font-size: 0.74rem; color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
@@ -2740,7 +2745,7 @@
         </div>
       </div>
 
-      <button class="btn-start-listening" onclick="closeUpdatePopup(true)" style="width: 100%; padding: 13px 20px; border-radius: 12px; background: #fa2d48; color: #fff; font-size: 0.94rem; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 18px rgba(250, 45, 72, 0.42); transition: all 0.25s var(--ease-apple);">
+      <button class="btn-start-listening" onclick="closeUpdatePopup(true)" style="width: 100%; padding: 13px 20px; border-radius: 12px; background: #ffffff; color: #08080a; font-size: 0.94rem; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25); transition: all 0.25s var(--ease-apple);">
         <i data-lucide="play" style="width: 17px; height: 17px; fill: currentColor;"></i>
         <span>Start Listening</span>
       </button>
@@ -2903,6 +2908,21 @@
                 isPlaying = true;
                 updatePlayIcons(true);
                 syncMediaSession();
+                try {
+                  const d = ytPlayer.getDuration();
+                  if (typeof d === 'number' && !isNaN(d) && d > 0) {
+                    const sec = Math.round(d);
+                    const curTrack = tracks[currentTrackIndex];
+                    if (curTrack) {
+                      curTrack.durationSec = sec;
+                      curTrack.duration = fmtTime(sec);
+                      const durLcd = document.getElementById("lcdDur");
+                      if (durLcd) durLcd.textContent = curTrack.duration;
+                      const durNp = document.getElementById("npTotTime");
+                      if (durNp) durNp.textContent = curTrack.duration;
+                    }
+                  }
+                } catch (e) {}
                 startYtClock();
                 startLyricsLoop();
               } else if (event.data === YT.PlayerState.PAUSED) {
@@ -2945,6 +2965,17 @@
             const cur = ytPlayer.getCurrentTime();
             if (typeof cur === 'number' && !isNaN(cur) && cur >= 0) {
               currentSeconds = cur;
+              const d = ytPlayer.getDuration();
+              const curTrack = tracks[currentTrackIndex];
+              if (curTrack && typeof d === 'number' && !isNaN(d) && d > 0 && Math.abs(curTrack.durationSec - d) > 2) {
+                const sec = Math.round(d);
+                curTrack.durationSec = sec;
+                curTrack.duration = fmtTime(sec);
+                const durLcd = document.getElementById("lcdDur");
+                if (durLcd) durLcd.textContent = curTrack.duration;
+                const durNp = document.getElementById("npTotTime");
+                if (durNp) durNp.textContent = curTrack.duration;
+              }
               updateProgressUI();
               syncLyricsVisuals();
             }
@@ -3286,7 +3317,7 @@
         durationSec: 233,
         genre: "pop",
         liked: false,
-        cover: "https://i.ytimg.com/vi/JGwWNGJdvx8/maxresdefault.jpg",
+        cover: "https://i.ytimg.com/vi/JGwWNGJdvx8/hqdefault.jpg",
         tint: "#0277bd",
         badge: "Studio",
         isOfficial: true,
@@ -3304,7 +3335,7 @@
         durationSec: 203,
         genre: "dance",
         liked: false,
-        cover: "https://i.ytimg.com/vi/TUVcZfQe-Kw/maxresdefault.jpg",
+        cover: "https://i.ytimg.com/vi/TUVcZfQe-Kw/hqdefault.jpg",
         tint: "#6a1b9a",
         badge: "Studio",
         isOfficial: true,
@@ -3428,6 +3459,21 @@
     }
 
     if (audioPlayer) {
+      audioPlayer.addEventListener("loadedmetadata", () => {
+        if (audioPlayer.duration && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
+          const d = Math.round(audioPlayer.duration);
+          const curTrack = tracks[currentTrackIndex];
+          if (curTrack) {
+            curTrack.durationSec = d;
+            curTrack.duration = fmtTime(d);
+            const durLcd = document.getElementById("lcdDur");
+            if (durLcd) durLcd.textContent = curTrack.duration;
+            const durNp = document.getElementById("npTotTime");
+            if (durNp) durNp.textContent = curTrack.duration;
+          }
+        }
+      });
+
       audioPlayer.addEventListener("timeupdate", () => {
         if (!audioPlayer.paused && currentPlaybackEngine === "audio") {
           currentSeconds = audioPlayer.currentTime;
@@ -3805,7 +3851,7 @@
         if (containerId === "homeTracksList") {
           el.innerHTML = `
             <div style="padding: 34px 16px; text-align: center; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 10px;">
-              <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(250, 45, 72, 0.12); display: flex; align-items: center; justify-content: center; color: var(--accent);">
+              <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); display: flex; align-items: center; justify-content: center; color: var(--accent);">
                 <i data-lucide="heart" style="width: 22px; height: 22px; fill: currentColor;"></i>
               </div>
               <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">No Liked Songs Yet</div>
@@ -3879,7 +3925,7 @@
       if (!lyrics.length) {
         return `
           <div class="no-lyrics-placeholder" style="padding: 42px 16px; text-align: center; color: var(--text-tertiary);">
-            <div style="width: 48px; height: 48px; margin: 0 auto 14px auto; border-radius: 14px; background: rgba(250, 45, 72, 0.08); border: 1px solid rgba(250, 45, 72, 0.22); display: flex; align-items: center; justify-content: center; color: var(--accent-primary);">
+            <div style="width: 48px; height: 48px; margin: 0 auto 14px auto; border-radius: 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; color: var(--accent);">
               <i data-lucide="music-2" style="width: 22px; height: 22px;"></i>
             </div>
             <div style="font-size: 0.98rem; font-weight: 700; color: var(--text-primary); margin-bottom: 5px; letter-spacing: -0.01em;">No lyrics available, we work on it</div>
@@ -4139,16 +4185,29 @@
       const t = tracks[currentTrackIndex];
       document.documentElement.style.setProperty("--art-tint", t.tint);
 
-      document.getElementById("lcdArt").src = t.cover;
+      const coverUrl = t.cover || t.thumbnail || 'assets/icon.jpg';
+      const setSafeSrc = (imgEl) => {
+        if (!imgEl) return;
+        imgEl.onerror = () => {
+          if (imgEl.src && imgEl.src.includes('maxresdefault.jpg')) {
+            imgEl.src = imgEl.src.replace('maxresdefault.jpg', 'hqdefault.jpg');
+          } else {
+            imgEl.src = 'assets/icon.jpg';
+          }
+        };
+        imgEl.src = coverUrl;
+      };
+
+      setSafeSrc(document.getElementById("lcdArt"));
       document.getElementById("lcdTitle").textContent = t.title;
       document.getElementById("lcdSub").textContent = `${t.artist} — ${t.album}`;
       document.getElementById("lcdTotal").textContent = t.duration;
 
-      document.getElementById("miniArt").src = t.cover;
+      setSafeSrc(document.getElementById("miniArt"));
       document.getElementById("miniTitle").textContent = t.title;
       document.getElementById("miniArtist").textContent = t.artist;
 
-      document.getElementById("npCoverImg").src = t.cover;
+      setSafeSrc(document.getElementById("npCoverImg"));
       document.getElementById("npTitle").textContent = t.title;
       document.getElementById("npArtist").textContent = `${t.artist} — ${t.album}`;
       document.getElementById("npTotalTime").textContent = t.duration;
@@ -4191,9 +4250,12 @@
         const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
         lastFrameTime = now;
         currentSeconds += dt;
-        if (currentSeconds >= tracks[currentTrackIndex].durationSec) {
-          if (isRepeat) currentSeconds = 0;
-          else { nextTrack(); return; }
+        // Only advance track if using synthetic clock fallback (no real audio/video engine active)
+        if (currentPlaybackEngine !== "youtube" && currentPlaybackEngine !== "audio") {
+          if (currentSeconds >= tracks[currentTrackIndex].durationSec) {
+            if (isRepeat) currentSeconds = 0;
+            else { nextTrack(); return; }
+          }
         }
         updateProgressUI();
         playbackRaf = requestAnimationFrame(frame);
@@ -4386,12 +4448,16 @@
 
     function nextTrack() {
       const pool = getVisibleCatalog();
-      const curId = tracks[currentTrackIndex].id;
-      const pos = pool.findIndex((t) => t.id === curId);
+      if (!pool || !pool.length) return;
+      const curTrack = tracks[currentTrackIndex];
+      const curId = curTrack ? curTrack.id : null;
+      const pos = curId ? pool.findIndex((t) => t.id === curId) : -1;
       const nextItem = isShuffle
         ? pool[Math.floor(Math.random() * pool.length)]
-        : pool[(pos + 1) % pool.length];
-      playTrack(tracks.findIndex((t) => t.id === nextItem.id));
+        : pool[pos === -1 ? 0 : (pos + 1) % pool.length];
+      if (!nextItem) return;
+      const targetIdx = tracks.findIndex((t) => t.id === nextItem.id);
+      if (targetIdx >= 0) playTrack(targetIdx);
     }
 
     function prevTrack() {
@@ -4400,10 +4466,14 @@
         return;
       }
       const pool = getVisibleCatalog();
-      const curId = tracks[currentTrackIndex].id;
-      const pos = pool.findIndex((t) => t.id === curId);
-      const prevItem = pool[(pos - 1 + pool.length) % pool.length];
-      playTrack(tracks.findIndex((t) => t.id === prevItem.id));
+      if (!pool || !pool.length) return;
+      const curTrack = tracks[currentTrackIndex];
+      const curId = curTrack ? curTrack.id : null;
+      const pos = curId ? pool.findIndex((t) => t.id === curId) : -1;
+      const prevItem = pool[pos <= 0 ? pool.length - 1 : (pos - 1 + pool.length) % pool.length];
+      if (!prevItem) return;
+      const targetIdx = tracks.findIndex((t) => t.id === prevItem.id);
+      if (targetIdx >= 0) playTrack(targetIdx);
     }
 
     function seekFromBar(e, barEl) {
@@ -4551,15 +4621,18 @@
           if (Array.isArray(data.results) && data.results.length > 0) {
             data.results.forEach((rem) => {
               if (!tracks.some((t) => t.title.toLowerCase() === rem.title.toLowerCase())) {
+                const ytId = rem.videoId || rem.ytId || null;
                 tracks.push({
                   id: rem.id,
+                  videoId: ytId,
+                  ytId: ytId,
                   title: rem.title,
                   artist: rem.artist,
                   album: rem.album || "Curated Stream",
                   duration: fmtTime(rem.duration || 180),
                   durationSec: rem.duration || 180,
                   cover: rem.cover,
-                  streamUrl: rem.streamUrl,
+                  streamUrl: isPlayableAudioUrl(rem.streamUrl) ? rem.streamUrl : null,
                   genre: rem.genre || "trending",
                   liked: false,
                   lyrics: []
@@ -4616,7 +4689,7 @@
                   durationSec: 220,
                   cover: (it.snippet.thumbnails.high || it.snippet.thumbnails.medium || it.snippet.thumbnails.default).url,
                   thumbnail: (it.snippet.thumbnails.high || it.snippet.thumbnails.medium || it.snippet.thumbnails.default).url,
-                  streamUrl: `https://www.youtube.com/watch?v=${vid}`,
+                  streamUrl: null,
                   source: "youtube",
                   isOfficial: isOff,
                   originalScore: isOff ? 160 : 50
@@ -4635,18 +4708,19 @@
           const itData = await itResp.json();
           if (itData && Array.isArray(itData.results) && itData.results.length > 0) {
             for (const r of itData.results) {
+              const safePreview = isPlayableAudioUrl(r.previewUrl) ? r.previewUrl : null;
               found.push({
                 id: `itunes-${r.trackId}`,
-                videoId: "gkCKTuR-ECI",
-                ytId: "gkCKTuR-ECI",
+                videoId: null,
+                ytId: null,
                 title: r.trackName,
                 artist: r.artistName,
                 album: r.collectionName || "Single",
                 duration: Math.round((r.trackTimeMillis || 220000) / 1000),
                 durationSec: Math.round((r.trackTimeMillis || 220000) / 1000),
                 cover: (r.artworkUrl100 || "").replace("100x100bb", "600x600bb"),
-                streamUrl: r.previewUrl,
-                src: r.previewUrl,
+                streamUrl: safePreview,
+                src: safePreview,
                 isOfficial: true,
                 originalScore: 120
               });
@@ -4738,7 +4812,7 @@
                 durationSec: rem.durationSec || rem.duration || 180,
                 cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
                 thumbnail: rem.cover || rem.thumbnail || "assets/icon.jpg",
-                streamUrl: rem.streamUrl || null,
+                streamUrl: isPlayableAudioUrl(rem.streamUrl) ? rem.streamUrl : null,
                 genre: rem.genre || "pop",
                 badge: rem.badge || "Studio",
                 isOfficial: rem.isOfficial || false,
@@ -4846,7 +4920,7 @@
               durationSec: rem.durationSec || rem.duration || 180,
               cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
               thumbnail: rem.cover || rem.thumbnail || "assets/icon.jpg",
-              streamUrl: rem.streamUrl || null,
+              streamUrl: isPlayableAudioUrl(rem.streamUrl) ? rem.streamUrl : null,
               genre: rem.genre || "pop",
               badge: rem.badge || "Studio",
               isOfficial: rem.isOfficial || false,

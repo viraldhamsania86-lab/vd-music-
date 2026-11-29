@@ -1,9 +1,9 @@
 {
-  "versionCode": 51,
-  "versionName": "3.6.5",
+  "versionCode": 52,
+  "versionName": "3.6.6",
   "majorUpdate": true,
-  "releaseDate": "2026-11-28",
-  "releaseNotes": "All-New Obsidian Liquid Glass Logo & Precision Lyrics Sync Engine: High-fidelity master vector icon across web & Android apps, strict title & duration lyric accuracy scoring to eliminate mismatching, and graceful 'No lyrics available, we work on it' real-time indicator.",
+  "releaseDate": "2026-11-29",
+  "releaseNotes": "White Ribbon Edition: All-new 3D ribbon 'V' brand logo, pure white monochrome accent theme with obsidian glass aesthetics, dynamic YouTube duration sync, and zero-cutoff full playback engine.",
   "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
   "webUrl": "https://vmusicbyvd.vercel.app"
 }

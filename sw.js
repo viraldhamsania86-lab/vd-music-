@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmusic-offline-v3.6.5-logo';
+const CACHE_NAME = 'vmusic-offline-v3.6.6-white-ribbon';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -38,6 +38,8 @@ const ASSETS_TO_CACHE = [
   './js/offline.js',
   './js/main.js',
   './js/autoupdate.js',
+  './assets/logo.png',
+  './assets/icon-192.png',
   './assets/icon.svg',
   './assets/icon.png',
   './assets/icon.jpg'

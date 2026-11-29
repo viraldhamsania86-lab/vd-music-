@@ -36,7 +36,8 @@
     { term: 'karaoke', regex: /\bkaraoke\b/i },
     { term: 'cover by', regex: /\bcover\s*by\b|\(cover\)|\bcover\s*song\b|\bcover\b/i },
     { term: 'fan made', regex: /\b(fan\s*made|fanmade)\b/i },
-    { term: '1 hour loop', regex: /\b(\d+\s*hours?\s*loop|\d+\s*hrs?\s*loop|1\s*hour\s*loop|1\s*hour\b)/i }
+    { term: '1 hour loop', regex: /\b(\d+\s*hours?\s*loop|\d+\s*hrs?\s*loop|1\s*hour\s*loop|1\s*hour\b)/i },
+    { term: 'YouTube Shorts', regex: /(?:#shorts?\b|\byoutube\s*shorts?\b|\byt\s*shorts?\b|\bshorts\b|\bshortvideo\b|\breels?\b)/i }
   ];
 
   // Compilation patterns
@@ -69,8 +70,29 @@
   const PENALTY_KEYWORDS = [
     'cover', 'cover by', 'slowed', 'reverb', 'remix', 'mashup',
     'status', 'ringtone', 'nightcore', 'speed up', 'sped up', 'tiktok', '8d audio',
-    'fan made', '1 hour loop'
+    'fan made', '1 hour loop', 'shorts', '#shorts', 'yt shorts', 'youtube shorts'
   ];
+
+  /**
+   * Detect YouTube Shorts / vertical short-form clips strictly.
+   * Ensures V Music by VD only surfaces full songs, never YT Shorts.
+   */
+  function isYouTubeShort(track) {
+    if (!track || typeof track !== 'object') return false;
+    if (track.isShort === true) return true;
+    const urlStr = `${track.url || ''} ${track.streamUrl || ''} ${track.link || ''}`.toLowerCase();
+    if (urlStr.includes('/shorts/') || urlStr.includes('youtube.com/shorts')) return true;
+    const textStr = `${track.title || ''} ${track.artist || ''} ${track.channelTitle || ''} ${track.description || ''}`.toLowerCase();
+    if (/(?:#shorts?\b|\byoutube\s*shorts?\b|\byt\s*shorts?\b|\bshortvideo\b|\breels?\b)/i.test(textStr)) {
+      return true;
+    }
+    const dur = Number(track.durationSec !== undefined ? track.durationSec : (track.duration || 0));
+    // YouTube videos under 62s are almost always YT Shorts (if not a valid song without duration)
+    if (dur > 0 && dur <= 62 && (track.videoId || track.ytId || track.source === 'youtube')) {
+      return true;
+    }
+    return false;
+  }
 
   /**
    * Calculate original score for search ranking.
@@ -126,7 +148,10 @@
       }
     }
 
-    // 5. Short clip penalty
+    // 5. Short clip & YouTube Shorts penalty
+    if (isYouTubeShort(item)) {
+      score -= 250;
+    }
     const dur = Number(item.durationSec !== undefined ? item.durationSec : (item.duration || 0));
     if (dur > 0 && dur < 90) {
       score -= 80;
@@ -137,7 +162,7 @@
 
   /**
    * Rank search results placing official originals first.
-   * When originalOnly=true, filters out covers and fake edits completely.
+   * Always strips YouTube Shorts; when originalOnly=true, filters out covers and fake edits completely.
    *
    * @param {Array<object>} results
    * @param {boolean} [originalOnly=false]
@@ -146,7 +171,10 @@
   function rankSearchResults(results, originalOnly = false) {
     if (!Array.isArray(results)) return [];
 
-    const scored = results.map(item => {
+    // Always exclude YouTube Shorts so V Music only plays real full-length songs
+    const songsOnly = results.filter(item => item && !isYouTubeShort(item));
+
+    const scored = songsOnly.map(item => {
       const score = calculateOriginalScore(item);
       const authentic = isAuthenticTrack(item);
       return { item, score, authentic };
@@ -193,7 +221,17 @@
     const title = (track.title || '').toString();
     const artist = (track.artist || '').toString();
     const album = (track.album || '').toString();
-    const targetText = `${title} ${artist} ${album}`.toLowerCase();
+    const channelTitle = (track.channelTitle || track.channel || '').toString();
+    const targetText = `${title} ${artist} ${album} ${channelTitle}`.toLowerCase();
+
+    // 0. Reject YouTube Shorts URLs or flags explicitly
+    const urlStr = `${track.url || ''} ${track.streamUrl || ''} ${track.link || ''}`.toLowerCase();
+    if (track.isShort === true || urlStr.includes('/shorts/') || urlStr.includes('youtube.com/shorts')) {
+      return {
+        allowed: false,
+        reason: 'Blocked (Unofficial edit: YouTube Shorts)'
+      };
+    }
 
     // Duration extraction
     const hasDuration =
@@ -204,7 +242,7 @@
       ? Number(track.durationSec !== undefined ? track.durationSec : track.duration)
       : 0;
 
-    // 1. Reject fake / unofficial uploads (slowed, reverb, 8d audio, etc.)
+    // 1. Reject fake / unofficial uploads (slowed, reverb, 8d audio, YouTube Shorts, etc.)
     for (const pattern of FAKE_EDIT_PATTERNS) {
       if (pattern.regex.test(targetText)) {
         return {
@@ -307,6 +345,7 @@
 
   return {
     isAuthenticTrack,
+    isYouTubeShort,
     filterAuthenticTracks,
     calculateOriginalScore,
     rankSearchResults,
