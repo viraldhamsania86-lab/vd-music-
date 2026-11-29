@@ -38,6 +38,7 @@
       /* Restrained Pro Audio Palette — Pure White Accent on Obsidian Glass */
       --accent: #ffffff;
       --accent-hover: #e5e5ea;
+      --accent-fg: #08080a;
       --accent-soft: rgba(255, 255, 255, 0.12);
 
       /* Architectural Smoked Obsidian Liquid Glass (Dark Default) */
@@ -87,6 +88,7 @@
     [data-theme="light"] {
       --accent: #141416;
       --accent-hover: #2c2c30;
+      --accent-fg: #ffffff;
       --accent-soft: rgba(20, 20, 22, 0.10);
 
       --bg-canvas: #eceef3;
@@ -791,6 +793,43 @@
       text-shadow: 0 0 10px rgba(255, 255, 255, 0.42);
     }
 
+    [data-theme="light"] .sync-lyric {
+      color: rgba(20, 20, 22, 0.42);
+    }
+
+    [data-theme="light"] .sync-lyric:hover {
+      color: #141416;
+      background: rgba(20, 20, 22, 0.06);
+    }
+
+    [data-theme="light"] .sync-lyric.past {
+      color: rgba(20, 20, 22, 0.65);
+    }
+
+    [data-theme="light"] .lyric-timestamp {
+      color: rgba(20, 20, 22, 0.42);
+    }
+
+    [data-theme="light"] .sync-lyric.active {
+      background-image: linear-gradient(
+        90deg,
+        #141416 0%,
+        #141416 calc(var(--line-progress, 0%) - 3%),
+        #2c2c30 var(--line-progress, 0%),
+        rgba(20, 20, 22, 0.45) calc(var(--line-progress, 0%) + 1%),
+        rgba(20, 20, 22, 0.28) 100%
+      );
+      background-color: rgba(20, 20, 22, 0.08);
+      box-shadow: 0 4px 18px rgba(20, 20, 22, 0.08), 0 0 1px rgba(20, 20, 22, 0.18);
+      border-left-color: #141416;
+      text-shadow: none;
+    }
+
+    [data-theme="light"] .sync-lyric.active .lyric-timestamp {
+      color: #141416;
+      text-shadow: none;
+    }
+
     /* ============================================================
        CONTENT VIEWS (Clean, Editorial, Monochrome Restraint)
        ============================================================ */
@@ -1076,7 +1115,7 @@
     }
 
     .album-card:hover .card-play-fab { opacity: 1; transform: translateY(0) scale(1); }
-    .card-play-fab:hover { background: var(--accent); border-color: var(--accent); color: #08080a; }
+    .card-play-fab:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 
     .album-title {
       font-size: 0.87rem;
@@ -1579,6 +1618,25 @@
       box-shadow: 0 6px 30px rgba(255, 255, 255, 0.16), 0 0 1px rgba(255, 255, 255, 0.3);
       border-left: 4.5px solid #ffffff;
       padding-left: 20px;
+    }
+
+    [data-theme="light"] .np-right-col .sync-lyric {
+      color: rgba(20, 20, 22, 0.42);
+    }
+
+    [data-theme="light"] .np-right-col .sync-lyric.active {
+      background-image: linear-gradient(
+        90deg,
+        #141416 0%,
+        #141416 calc(var(--line-progress, 0%) - 3%),
+        #2c2c30 var(--line-progress, 0%),
+        rgba(20, 20, 22, 0.45) calc(var(--line-progress, 0%) + 1%),
+        rgba(20, 20, 22, 0.28) 100%
+      );
+      background-color: rgba(20, 20, 22, 0.08);
+      box-shadow: 0 6px 24px rgba(20, 20, 22, 0.10), 0 0 1px rgba(20, 20, 22, 0.2);
+      border-left-color: #141416;
+      text-shadow: none;
     }
 
     .queue-item {
@@ -2151,6 +2209,25 @@
       background: #ffffff;
       box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
     }
+    [data-theme="light"] .slide-toggle-track {
+      background: rgba(20, 20, 22, 0.08);
+      border-color: rgba(20, 20, 22, 0.12);
+    }
+    [data-theme="light"] .slide-toggle-thumb {
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    [data-theme="light"] .slide-toggle-option.active {
+      color: #141416;
+    }
+    [data-theme="light"] .slide-toggle-track.show-all .slide-dot {
+      background: #141416;
+      box-shadow: 0 0 6px rgba(20, 20, 22, 0.45);
+    }
+    [data-theme="light"] .no-lyrics-placeholder > div:first-child {
+      background: rgba(20, 20, 22, 0.07) !important;
+      border-color: rgba(20, 20, 22, 0.18) !important;
+    }
 
     /* VDAI Smart Recommendations */
     .vdai-badge {
@@ -2281,7 +2358,7 @@
       <div class="sidebar-search" style="display: flex; align-items: center;">
         <i data-lucide="search" class="s-icon" style="width: 14px; height: 14px;"></i>
         <input type="text" id="desktopSearchInput" placeholder="Search verified tracks..." oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter') executeSearch()" style="padding-right: 36px;">
-        <button class="btn-search-icon" onclick="executeSearch()" title="Search (Enter)" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: var(--accent); color: #08080a; border: none; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(255, 255, 255, 0.28);">
+        <button class="btn-search-icon" onclick="executeSearch()" title="Search (Enter)" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: var(--accent); color: var(--accent-fg); border: none; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(255, 255, 255, 0.28);">
           <i data-lucide="arrow-right" style="width: 12px; height: 12px;"></i>
         </button>
       </div>
@@ -2915,6 +2992,29 @@
       }
     }
 
+    function parseDurationSec(rawDur, fallback = 180) {
+      if (typeof rawDur === "number") {
+        return (Number.isFinite(rawDur) && rawDur > 0) ? Math.round(rawDur) : fallback;
+      }
+      if (typeof rawDur === "string") {
+        const s = rawDur.trim();
+        if (!s) return fallback;
+        if (s.includes(":")) {
+          const parts = s.split(":").map((p) => Number(p.trim()));
+          if ((parts.length === 2 || parts.length === 3) && parts.every((n) => Number.isFinite(n) && n >= 0)) {
+            const total = parts.length === 2
+              ? (parts[0] * 60 + parts[1])
+              : (parts[0] * 3600 + parts[1] * 60 + parts[2]);
+            return total > 0 ? Math.round(total) : fallback;
+          }
+          return fallback;
+        }
+        const n = Number(s);
+        return (Number.isFinite(n) && n > 0) ? Math.round(n) : fallback;
+      }
+      return fallback;
+    }
+
     window.onYouTubeIframeAPIReady = function() {
       try {
         const playerVars = {
@@ -3437,7 +3537,8 @@
       const seq = playbackSeq;
       console.warn("Handling playback failure for track:", t.title, err);
       // 1. Only use HTML5 audio when streamUrl is a genuine direct audio URL (never youtube.com / youtu.be / actions.google.com)
-      if (isPlayableAudioUrl(t.streamUrl)) {
+      if (isPlayableAudioUrl(t.streamUrl) && !t._audioFallbackTried) {
+        t._audioFallbackTried = true;
         currentPlaybackEngine = "audio";
         if (audioPlayer) {
           audioPlayer.src = t.streamUrl;
@@ -3509,6 +3610,7 @@
     }
 
     function fallbackToSyntheticAudio(t) {
+      if (t) t._audioFallbackTried = true;
       try {
         ensureAudioCtx();
         syncSynthEngine();
@@ -3540,6 +3642,8 @@
 
       audioPlayer.addEventListener("play", () => {
         if (currentPlaybackEngine === "audio") {
+          const curTrack = tracks[currentTrackIndex];
+          if (curTrack) curTrack._hasStartedPlayback = true;
           isPlaying = true;
           updatePlayIcons(true);
           syncMediaSession();
@@ -3560,12 +3664,17 @@
 
       audioPlayer.addEventListener("ended", () => {
         if (currentPlaybackEngine !== "audio") return;
+        const curTrack = tracks[currentTrackIndex];
+        if (!curTrack || !curTrack._hasStartedPlayback) return;
+        if (curTrack._endedHandledSeq === playbackSeq) return;
+        curTrack._endedHandledSeq = playbackSeq;
         isPlaying = false;
         if (lyricsRaf) {
           cancelAnimationFrame(lyricsRaf);
           lyricsRaf = null;
         }
         if (isRepeat) {
+          curTrack._endedHandledSeq = 0;
           audioPlayer.currentTime = 0;
           audioPlayer.play().catch(() => {});
         } else {
@@ -3576,7 +3685,9 @@
       audioPlayer.addEventListener("error", () => {
         if (currentPlaybackEngine !== "audio") return;
         console.warn("Audio element error on src:", audioPlayer.src);
-        fallbackToSyntheticAudio(tracks[currentTrackIndex]);
+        const curTrack = tracks[currentTrackIndex];
+        if (curTrack) curTrack._audioFallbackTried = true;
+        fallbackToSyntheticAudio(curTrack);
       });
     }
 
@@ -4373,6 +4484,7 @@
 
       const t = tracks[idx];
       t._fallbackTried = false;
+      t._audioFallbackTried = false;
       t._hasStartedPlayback = false;
       t._endedHandledSeq = 0;
       const ytId = t.videoId || t.ytId;
@@ -4420,6 +4532,7 @@
         }
         let src = isPlayableAudioUrl(t.streamUrl) ? t.streamUrl : (isPlayableAudioUrl(t.src) ? t.src : null);
         if (src && audioPlayer) {
+          t._audioFallbackTried = true;
           audioPlayer.src = src;
           audioPlayer.currentTime = 0;
           audioPlayer.play().then(() => {
@@ -4439,14 +4552,32 @@
             .then(data => {
               if (seq !== playbackSeq) return;
               if (data && data.results && data.results.length > 0) {
-                const matched = data.results.find(r => r.videoId) || data.results[0];
-                if (matched && matched.videoId) {
-                  t.videoId = matched.videoId;
-                  t.ytId = matched.videoId;
+                const matched = data.results.find(r => r.videoId || r.ytId) || data.results.find(r => isPlayableAudioUrl(r.streamUrl)) || data.results[0];
+                if (matched && (matched.videoId || matched.ytId)) {
+                  const resolvedVid = matched.videoId || matched.ytId;
+                  t.videoId = resolvedVid;
+                  t.ytId = resolvedVid;
                   if (currentTrackIndex === idx) {
                     playTrack(idx);
                   }
                   return;
+                } else if (matched && isPlayableAudioUrl(matched.streamUrl)) {
+                  t.streamUrl = matched.streamUrl;
+                  t._audioFallbackTried = true;
+                  currentPlaybackEngine = "audio";
+                  if (audioPlayer) {
+                    audioPlayer.src = t.streamUrl;
+                    audioPlayer.currentTime = 0;
+                    audioPlayer.play().then(() => {
+                      if (seq !== playbackSeq) return;
+                      isPlaying = true;
+                      updatePlayIcons(true);
+                    }).catch((err) => {
+                      if (seq !== playbackSeq) return;
+                      handlePlaybackFailure(t, err);
+                    });
+                    return;
+                  }
                 }
               }
               handlePlaybackFailure(t, "Stream not found");
@@ -4710,6 +4841,8 @@
             data.results.forEach((rem) => {
               if (!tracks.some((t) => t.title.toLowerCase() === rem.title.toLowerCase())) {
                 const ytId = rem.videoId || rem.ytId || null;
+                const rawDur = (rem.durationSec != null && rem.durationSec !== "" && Number(rem.durationSec) > 0) ? rem.durationSec : rem.duration;
+                const dSec = parseDurationSec(rawDur, 180);
                 tracks.push({
                   id: rem.id,
                   videoId: ytId,
@@ -4717,8 +4850,8 @@
                   title: rem.title,
                   artist: rem.artist,
                   album: rem.album || "Curated Stream",
-                  duration: fmtTime(rem.duration || 180),
-                  durationSec: rem.duration || 180,
+                  duration: fmtTime(dSec),
+                  durationSec: dSec,
                   cover: rem.cover,
                   streamUrl: isPlayableAudioUrl(rem.streamUrl) ? rem.streamUrl : null,
                   genre: rem.genre || "trending",
@@ -4889,6 +5022,8 @@
               (c.title.toLowerCase() === rem.title.toLowerCase() && c.artist.toLowerCase() === rem.artist.toLowerCase())
             );
             if (!exists) {
+              const rawDur = (rem.durationSec != null && rem.durationSec !== "" && Number(rem.durationSec) > 0) ? rem.durationSec : rem.duration;
+              const dSec = parseDurationSec(rawDur, 180);
               const trackObj = {
                 id: rem.id || (rem.videoId ? `yt-${rem.videoId}` : `track-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
                 videoId: rem.videoId || rem.ytId || null,
@@ -4896,8 +5031,8 @@
                 title: rem.title,
                 artist: rem.artist,
                 album: rem.album || "Single",
-                duration: fmtTime(rem.duration || 180),
-                durationSec: rem.durationSec || rem.duration || 180,
+                duration: fmtTime(dSec),
+                durationSec: dSec,
                 cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
                 thumbnail: rem.cover || rem.thumbnail || "assets/icon.jpg",
                 streamUrl: isPlayableAudioUrl(rem.streamUrl) ? rem.streamUrl : null,
@@ -4997,6 +5132,8 @@
             (c.title.toLowerCase() === rem.title.toLowerCase() && c.artist.toLowerCase() === rem.artist.toLowerCase())
           );
           if (!exists) {
+            const rawDur = (rem.durationSec != null && rem.durationSec !== "" && Number(rem.durationSec) > 0) ? rem.durationSec : rem.duration;
+            const dSec = parseDurationSec(rawDur, 180);
             const trackObj = {
               id: rem.id || (rem.videoId ? `yt-${rem.videoId}` : `track-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
               videoId: rem.videoId || rem.ytId || null,
@@ -5004,8 +5141,8 @@
               title: rem.title,
               artist: rem.artist,
               album: rem.album || "Single",
-              duration: fmtTime(rem.duration || 180),
-              durationSec: rem.durationSec || rem.duration || 180,
+              duration: fmtTime(dSec),
+              durationSec: dSec,
               cover: rem.cover || rem.thumbnail || "assets/icon.jpg",
               thumbnail: rem.cover || rem.thumbnail || "assets/icon.jpg",
               streamUrl: isPlayableAudioUrl(rem.streamUrl) ? rem.streamUrl : null,

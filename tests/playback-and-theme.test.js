@@ -436,28 +436,260 @@ function cleanupTimers(sb) {
     assert.strictEqual(clockMatch[0].includes('nextTrack()'), false, 'startClock must never call nextTrack()');
   });
 
+  await runAsyncTest('Bug 1: audioPlayer error on failing streamUrl does not loop and falls back once to alternative video', async () => {
+    let searchCalls = 0;
+    const sb = loadInlinePlaybackSandbox({
+      fetchImpl: async (url) => {
+        if (url.includes('/api/search')) {
+          searchCalls++;
+          return { ok: true, json: async () => ({ results: [{ videoId: 'ALT_RECOVERED_ID' }] }) };
+        }
+        return { ok: true, json: async () => ({}) };
+      }
+    });
+
+    const audioEl = sb.getAudioPlayer();
+    let srcVal = audioEl.src;
+    const srcAssignments = [];
+    Object.defineProperty(audioEl, 'src', {
+      get() { return srcVal; },
+      set(v) { srcVal = v; srcAssignments.push(v); },
+      configurable: true
+    });
+
+    sb.evalFn(`
+      tracks.push({
+        id: 'broken-audio-1',
+        videoId: null,
+        ytId: null,
+        title: 'Broken Audio Track',
+        artist: 'Test Artist',
+        album: 'Single',
+        duration: '3:00',
+        durationSec: 180,
+        streamUrl: 'https://cdn.example.com/broken.mp3',
+        cover: 'assets/icon.jpg',
+        lyrics: []
+      });
+    `);
+    const idx = sb.evalFn('tracks.length - 1');
+    sb.sandbox.playTrack(idx);
+    await new Promise(r => setTimeout(r, 10));
+
+    assert.strictEqual(srcAssignments.length, 1, 'audioPlayer.src must be assigned exactly once initially');
+    assert.strictEqual(sb.evalFn(`tracks[${idx}]._audioFallbackTried`), true);
+
+    // Emit error on audioPlayer multiple times — must NOT re-assign audioPlayer.src
+    audioEl.emit('error');
+    audioEl.emit('error');
+    await new Promise(r => setTimeout(r, 20));
+
+    assert.strictEqual(srcAssignments.length, 1, 'failing streamUrl must NEVER be re-assigned in a loop');
+    assert.strictEqual(searchCalls, 1, 'fallbackToAlternativeVideo must query /api/search once');
+    assert.strictEqual(sb.evalFn('currentPlaybackEngine'), 'youtube');
+    assert.ok(sb.ytCalls.loadVideoById.includes('ALT_RECOVERED_ID'), 'recovered alternative video must load');
+
+    // Also test YT onError -> audio fallback -> audio error path
+    sb.evalFn(`
+      tracks.push({
+        id: 'yt-then-broken-audio',
+        videoId: 'BAD_YT_1',
+        ytId: 'BAD_YT_1',
+        title: 'YT Then Broken Audio',
+        artist: 'Test Artist',
+        album: 'Single',
+        duration: '3:00',
+        durationSec: 180,
+        streamUrl: 'https://cdn.example.com/broken2.mp3',
+        cover: 'assets/icon.jpg',
+        lyrics: []
+      });
+    `);
+    const idx2 = sb.evalFn('tracks.length - 1');
+    const prevAssignments = srcAssignments.length;
+    const prevSearchCalls = searchCalls;
+    sb.sandbox.playTrack(idx2);
+    sb.getYtEvents().onError({ data: 150 });
+    await new Promise(r => setTimeout(r, 10));
+    assert.strictEqual(srcAssignments.length, prevAssignments + 1, 'YT fallback should try valid streamUrl once');
+    audioEl.emit('error');
+    await new Promise(r => setTimeout(r, 20));
+    assert.strictEqual(srcAssignments.length, prevAssignments + 1, 'subsequent audio error must not re-assign broken2.mp3');
+    assert.strictEqual(searchCalls, prevSearchCalls + 1, 'must fall back to alternative video search once');
+
+    cleanupTimers(sb);
+  });
+
+  await runAsyncTest('Bug 2: audioPlayer ended ignores pre-play and duplicate events and supports repeat loop', async () => {
+    const sb = loadInlinePlaybackSandbox();
+    const audioEl = sb.getAudioPlayer();
+
+    sb.evalFn(`
+      tracks.push(
+        { id: 'aud-a', videoId: null, ytId: null, title: 'Audio A', artist: 'A', album: 'Single', duration: '3:00', durationSec: 180, streamUrl: 'https://cdn.example.com/a.mp3', cover: 'assets/icon.jpg', lyrics: [] },
+        { id: 'aud-b', videoId: null, ytId: null, title: 'Audio B', artist: 'B', album: 'Single', duration: '3:00', durationSec: 180, streamUrl: 'https://cdn.example.com/b.mp3', cover: 'assets/icon.jpg', lyrics: [] }
+      );
+    `);
+    const idxA = sb.evalFn('tracks.length - 2');
+    const idxB = sb.evalFn('tracks.length - 1');
+
+    sb.sandbox.playTrack(idxA);
+    audioEl.emit('play');
+    sb.sandbox.playTrack(idxB);
+    await new Promise(r => setTimeout(r, 10));
+
+    // Pre-play ended on audioB must be ignored
+    audioEl.emit('ended');
+    assert.strictEqual(sb.evalFn('currentTrackIndex'), idxB, 'pre-play audio ended must NOT skip Audio B');
+
+    // Genuine play then ended advances once; immediate duplicate ended is ignored
+    audioEl.emit('play');
+    assert.strictEqual(sb.evalFn(`tracks[${idxB}]._hasStartedPlayback`), true);
+    audioEl.emit('ended');
+    const afterAdvanceIdx = sb.evalFn('currentTrackIndex');
+    assert.notStrictEqual(afterAdvanceIdx, idxB, 'genuine audio ended must advance');
+    audioEl.emit('ended');
+    assert.strictEqual(sb.evalFn('currentTrackIndex'), afterAdvanceIdx, 'duplicate/pre-play ended must not cascade skip');
+
+    // Repeat mode resets _endedHandledSeq so subsequent ended events loop
+    sb.sandbox.playTrack(idxA);
+    sb.evalFn('isRepeat = true;');
+    audioEl.emit('play');
+    audioEl.emit('ended');
+    assert.strictEqual(sb.evalFn('currentTrackIndex'), idxA, 'repeat mode must stay on Audio A');
+    assert.strictEqual(sb.evalFn(`tracks[${idxA}]._endedHandledSeq`), 0, 'repeat mode must reset _endedHandledSeq');
+    audioEl.emit('ended');
+    assert.strictEqual(sb.evalFn('currentTrackIndex'), idxA, 'repeat mode second ended must still stay on Audio A');
+
+    cleanupTimers(sb);
+  });
+
+  await runAsyncTest('Bug 3: parseDurationSec normalizes MM:SS / H:MM:SS / numeric strings across loadTrendingTracks and search', async () => {
+    const sb = loadInlinePlaybackSandbox({
+      fetchImpl: async (url) => {
+        if (url.includes('/api/trending')) {
+          return {
+            ok: true,
+            json: async () => ({
+              results: [
+                { id: 'dur-1', title: 'Long Song', artist: 'A', ytId: 'VID_LONG_1', duration: '6:52', durationSec: 412, cover: 'assets/icon.jpg' },
+                { id: 'dur-2', title: 'String Only Dur', artist: 'B', ytId: 'VID_STR_2', duration: '4:05', cover: 'assets/icon.jpg' },
+                { id: 'dur-3', title: 'Missing Dur', artist: 'C', ytId: 'VID_MISS_3', cover: 'assets/icon.jpg' }
+              ]
+            })
+          };
+        }
+        return { ok: true, json: async () => ({}) };
+      }
+    });
+
+    assert.strictEqual(sb.sandbox.parseDurationSec(412), 412);
+    assert.strictEqual(sb.sandbox.parseDurationSec('412'), 412);
+    assert.strictEqual(sb.sandbox.parseDurationSec('6:52'), 412);
+    assert.strictEqual(sb.sandbox.parseDurationSec('1:02:03'), 3723);
+    assert.strictEqual(sb.sandbox.parseDurationSec('NaN:NaN', 180), 180);
+    assert.strictEqual(sb.sandbox.parseDurationSec(null, 180), 180);
+
+    await sb.sandbox.loadTrendingTracks();
+    const d1 = sb.evalFn('tracks.find(t => t.id === "dur-1")');
+    const d2 = sb.evalFn('tracks.find(t => t.id === "dur-2")');
+    const d3 = sb.evalFn('tracks.find(t => t.id === "dur-3")');
+
+    assert.strictEqual(d1.durationSec, 412);
+    assert.strictEqual(d1.duration, '6:52');
+    assert.strictEqual(d2.durationSec, 245);
+    assert.strictEqual(d2.duration, '4:05');
+    assert.strictEqual(d3.durationSec, 180);
+    assert.strictEqual(d3.duration, '3:00');
+    assert.ok(!d1.duration.includes('NaN') && !d2.duration.includes('NaN'));
+
+    cleanupTimers(sb);
+  });
+
+  await runAsyncTest('Bug 4: unresolved playTrack accepts valid iTunes-only streamUrl from /api/search', async () => {
+    let searchCalls = 0;
+    const sb = loadInlinePlaybackSandbox({
+      fetchImpl: async (url) => {
+        if (url.includes('/api/search')) {
+          searchCalls++;
+          return {
+            ok: true,
+            json: async () => ({
+              results: [
+                {
+                  id: 'itunes-only-99',
+                  videoId: null,
+                  ytId: null,
+                  title: 'Only On iTunes',
+                  artist: 'iTunes Artist',
+                  streamUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/only-itunes.m4a'
+                }
+              ]
+            })
+          };
+        }
+        return { ok: true, json: async () => ({}) };
+      }
+    });
+
+    sb.evalFn(`
+      tracks.push({
+        id: 'unresolved-itunes',
+        videoId: null,
+        ytId: null,
+        title: 'Only On iTunes',
+        artist: 'iTunes Artist',
+        album: 'Single',
+        duration: '3:00',
+        durationSec: 180,
+        streamUrl: null,
+        cover: 'assets/icon.jpg',
+        lyrics: []
+      });
+    `);
+    const idx = sb.evalFn('tracks.length - 1');
+    sb.sandbox.playTrack(idx);
+    await new Promise(r => setTimeout(r, 25));
+
+    assert.strictEqual(searchCalls, 1, 'should resolve via single /api/search call without fallback cascade');
+    assert.strictEqual(sb.evalFn('currentPlaybackEngine'), 'audio');
+    assert.strictEqual(sb.getAudioPlayer().src, 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/only-itunes.m4a');
+    assert.strictEqual(sb.evalFn('isPlaying'), true);
+
+    cleanupTimers(sb);
+  });
+
   console.log('\n--- 2. White Accent Theme & Contrast Audit ---');
 
   runTest('index.html uses pure white dark-mode accent, dark #08080a background, light-mode guard, and zero red accents', () => {
     assert.ok(html.includes('--accent: #ffffff;'), 'Dark mode --accent must be #ffffff');
     assert.ok(html.includes('--accent-hover: #e5e5ea;'), '--accent-hover must be #e5e5ea');
+    assert.ok(html.includes('--accent-fg: #08080a;'), 'Dark mode --accent-fg must be #08080a');
     assert.ok(html.includes('--accent-soft: rgba(255, 255, 255, 0.12);'), '--accent-soft must be rgba(255, 255, 255, 0.12)');
     assert.ok(html.includes('--bg-canvas: #08080a;'), 'Dark background --bg-canvas must stay #08080a');
 
-    // Light mode contrast guard
+    // Light mode contrast & readability guards
     const lightBlock = html.match(/\[data-theme="light"\]\s*\{[\s\S]*?\}/);
     assert.notStrictEqual(lightBlock, null, '[data-theme="light"] block must exist');
     assert.ok(lightBlock[0].includes('--accent: #141416;'), '[data-theme="light"] must override --accent to #141416');
+    assert.ok(lightBlock[0].includes('--accent-fg: #ffffff;'), '[data-theme="light"] must override --accent-fg to #ffffff');
 
     // Zero red accents in index.html
     const redMatches = html.match(/fa2d48|ff455e|250,\s*45,\s*72|ff334b|ff5e72|ff8598|ff6b85|ff536a|accent-primary/gi);
     assert.strictEqual(redMatches, null, `Found forbidden red/stale tokens in index.html: ${redMatches}`);
 
-    // Contrast fixes on solid white buttons/badges
-    assert.ok(/\.card-play-fab:hover\s*\{[^}]*color:\s*#08080a/.test(html), '.card-play-fab:hover must set dark icon color');
+    // Contrast fixes on adaptive & solid white buttons/badges
+    assert.ok(/\.card-play-fab:hover\s*\{[^}]*color:\s*var\(--accent-fg\)/.test(html), '.card-play-fab:hover must use adaptive var(--accent-fg)');
     assert.ok(/\.vinyl-label\s*\{[^}]*background:\s*#ffffff;[^}]*color:\s*#08080a/.test(html), '.vinyl-label must use dark text on white');
-    assert.ok(/class="btn-search-icon"[^>]*color:\s*#08080a/.test(html), '.btn-search-icon must use dark icon on white');
+    assert.ok(/class="btn-search-icon"[^>]*color:\s*var\(--accent-fg\)/.test(html), '.btn-search-icon must use adaptive var(--accent-fg)');
     assert.ok(/class="btn-start-listening"[^>]*background:\s*#ffffff;\s*color:\s*#08080a/.test(html), '.btn-start-listening must use dark text on white');
+
+    // Light mode lyrics, slide-toggle & no-lyrics-placeholder readability
+    assert.ok(/\[data-theme="light"\]\s*\.sync-lyric\.active\s*\{[^}]*#141416/.test(html), '[data-theme="light"] .sync-lyric.active must use dark #141416 sweep');
+    assert.ok(/\[data-theme="light"\]\s*\.sync-lyric\.active\s*\.lyric-timestamp\s*\{[^}]*color:\s*#141416/.test(html), '[data-theme="light"] .sync-lyric.active .lyric-timestamp must be dark #141416');
+    assert.ok(/\[data-theme="light"\]\s*\.np-right-col\s*\.sync-lyric\.active\s*\{[^}]*#141416/.test(html), '[data-theme="light"] .np-right-col .sync-lyric.active must use dark #141416 sweep');
+    assert.ok(/\[data-theme="light"\]\s*\.slide-toggle-option\.active\s*\{[^}]*color:\s*#141416/.test(html), '[data-theme="light"] .slide-toggle-option.active must use dark #141416');
+    assert.ok(/\[data-theme="light"\]\s*\.no-lyrics-placeholder/.test(html), '[data-theme="light"] .no-lyrics-placeholder must have light-mode contrast override');
   });
 
   console.log('\n--- 3. Logo Assets, Monochrome SVG, Manifest, SW & Android Parity ---');
@@ -507,6 +739,8 @@ function cleanupTimers(sb) {
 
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     assert.ok(sw.includes("v3.6.6"), 'sw.js CACHE_NAME must be bumped to v3.6.6');
+    assert.strictEqual(sw.includes('3.6.5'), false, 'sw.js must not contain stale 3.6.5 version strings');
+    assert.ok(sw.includes("version: '3.6.6'"), 'sw.js postMessage version must be 3.6.6');
     assert.ok(sw.includes("'./assets/logo.png'"), 'sw.js must cache ./assets/logo.png');
     assert.ok(sw.includes("'./assets/icon-192.png'"), 'sw.js must cache ./assets/icon-192.png');
 
