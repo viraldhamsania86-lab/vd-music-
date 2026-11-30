@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="V Music">
   <meta name="application-name" content="V Music">
-  <link rel="icon" type="image/png" href="assets/icon.png?v=3.6.6">
-  <link rel="apple-touch-icon" href="assets/icon.jpg?v=3.6.6">
+  <link rel="icon" type="image/png" href="assets/icon.png?v=3.6.7">
+  <link rel="apple-touch-icon" href="assets/icon.jpg?v=3.6.7">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -249,7 +249,7 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: url('assets/logo.png?v=3.6.6') no-repeat center / cover;
+      background: url('assets/logo.png?v=3.6.7') no-repeat center / cover;
       box-shadow: 0 4px 16px rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.4);
       display: inline-block;
       flex-shrink: 0;
@@ -2763,7 +2763,7 @@
           <div style="font-size: 1.18rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em;">V Music by VD • Systems Live</div>
           <div style="font-size: 0.74rem; color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
             <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; display: inline-block;"></span>
-            v3.6.6 White Ribbon Edition Active
+            v3.6.7 White Ribbon Edition Active
           </div>
         </div>
       </div>
@@ -2908,7 +2908,7 @@
       const modal = document.getElementById("updateWelcomeModal");
       if (modal) modal.classList.remove("open");
       try {
-        localStorage.setItem("vmusic_update_popup_seen", "3.6.6");
+        localStorage.setItem("vmusic_update_popup_seen", "3.6.7");
       } catch (e) {}
       if (startMusic && !isPlaying) {
         playTrack(0);

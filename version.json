@@ -1,9 +1,9 @@
 {
-  "versionCode": 52,
-  "versionName": "3.6.6",
+  "versionCode": 53,
+  "versionName": "3.6.7",
   "majorUpdate": true,
-  "releaseDate": "2026-11-29",
-  "releaseNotes": "White Ribbon Edition: All-new 3D ribbon 'V' brand logo, pure white monochrome accent theme with obsidian glass aesthetics, dynamic YouTube duration sync, and zero-cutoff full playback engine.",
+  "releaseDate": "2026-11-30",
+  "releaseNotes": "White Ribbon Edition v3.6.7: Keyless YouTube search fallback, Android API base routing, AuraPlayer/AuraState bridge, notification & theme fixes, and zero-cutoff full playback engine.",
   "url": "https://vmusicbyvd.vercel.app/vmusicbyvd.apk",
   "webUrl": "https://vmusicbyvd.vercel.app"
 }

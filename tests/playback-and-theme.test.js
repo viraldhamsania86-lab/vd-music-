@@ -738,14 +738,14 @@ function cleanupTimers(sb) {
     assert.ok(manifest.icons.some(i => i.src === 'assets/icon.png' && i.sizes === '512x512'));
 
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(sw.includes("v3.6.6"), 'sw.js CACHE_NAME must be bumped to v3.6.6');
+    assert.ok(sw.includes("v3.6.7"), 'sw.js CACHE_NAME must be bumped to v3.6.7');
     assert.strictEqual(sw.includes('3.6.5'), false, 'sw.js must not contain stale 3.6.5 version strings');
-    assert.ok(sw.includes("version: '3.6.6'"), 'sw.js postMessage version must be 3.6.6');
+    assert.ok(sw.includes("version: '3.6.7'"), 'sw.js postMessage version must be 3.6.7');
     assert.ok(sw.includes("'./assets/logo.png'"), 'sw.js must cache ./assets/logo.png');
     assert.ok(sw.includes("'./assets/icon-192.png'"), 'sw.js must cache ./assets/icon-192.png');
 
-    assert.ok(html.includes("assets/logo.png?v=3.6.6"), '.brand-mark must reference assets/logo.png?v=3.6.6');
-    assert.ok(html.includes("assets/icon.png?v=3.6.6"), 'favicon must reference assets/icon.png?v=3.6.6');
+    assert.ok(html.includes("assets/logo.png?v=3.6.7"), '.brand-mark must reference assets/logo.png?v=3.6.7');
+    assert.ok(html.includes("assets/icon.png?v=3.6.7"), 'favicon must reference assets/icon.png?v=3.6.7');
 
     const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
     const wwwDir = path.join(ROOT, 'VMusic-Android/app/src/main/assets/www');

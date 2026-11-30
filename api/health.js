@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
   const payload = {
     status: 'online',
     app: 'V Music by VD',
-    version: '3.6.6',
+    version: '3.6.7',
     platform: 'Vercel Serverless',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
