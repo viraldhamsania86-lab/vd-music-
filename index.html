@@ -2920,6 +2920,16 @@
     /* ========================================================================
        0. COMPATIBILITY STUBS & FIREBASE/GOOGLE AUTH INTEGRATION
        ======================================================================== */
+    const VMUSIC_API_BASE = (window.location.hostname === "appassets.androidplatform.net" || window.location.protocol === "file:")
+      ? "https://vmusicbyvd.vercel.app"
+      : "";
+    window.VMUSIC_API_BASE = VMUSIC_API_BASE;
+    function apiUrl(path) {
+      if (!path || typeof path !== "string") return path;
+      if (/^https?:\/\//i.test(path)) return path;
+      return VMUSIC_API_BASE + (path.startsWith("/") ? path : "/" + path);
+    }
+
     window.AuraState = window.AuraState || { user: null };
     window.AuraUI = window.AuraUI || {
       showToast: (msg) => showToast(msg),
@@ -3187,7 +3197,7 @@
         const historyTitles = playHistory.map((idx) => tracks[idx]?.title).filter(Boolean);
         const likedTitles = tracks.filter((t) => t.liked).map((t) => t.title);
 
-        await fetch("/api/ai", {
+        await fetch(apiUrl("/api/ai"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ history: historyTitles, liked: likedTitles })
@@ -3225,7 +3235,7 @@
           return;
         }
 
-        const resp = await fetch(`/api/downloads?title=${encodeURIComponent(t.title)}&artist=${encodeURIComponent(t.artist)}&id=${encodeURIComponent(t.id || "")}`);
+        const resp = await fetch(apiUrl(`/api/downloads?title=${encodeURIComponent(t.title)}&artist=${encodeURIComponent(t.artist)}&id=${encodeURIComponent(t.id || "")}`));
         if (resp.ok) {
           const data = await resp.json();
           if (data && data.downloadUrl) {
@@ -3575,7 +3585,7 @@
       }
       t._fallbackTried = true;
       showToast(`Connecting alternative stream for ${t.title}...`);
-      fetch(`/api/search?q=${encodeURIComponent(t.title + ' ' + (t.artist || '') + ' audio')}&originalOnly=false`)
+      fetch(apiUrl(`/api/search?q=${encodeURIComponent(t.title + ' ' + (t.artist || '') + ' audio')}&originalOnly=false`))
         .then(r => r.json())
         .then(data => {
           if (seq !== playbackSeq) return;
@@ -4547,7 +4557,7 @@
         } else {
           // Track has no videoId and no playable streamUrl: auto-resolve immediately via search
           showToast(`Connecting audio for ${t.title}...`);
-          fetch(`/api/search?q=${encodeURIComponent(t.title + ' ' + (t.artist || ''))}&originalOnly=true`)
+          fetch(apiUrl(`/api/search?q=${encodeURIComponent(t.title + ' ' + (t.artist || ''))}&originalOnly=true`))
             .then(r => r.json())
             .then(data => {
               if (seq !== playbackSeq) return;
@@ -4799,7 +4809,7 @@
             if (likedIds.includes(t.id)) t.liked = true;
           });
         }
-        const resp = await fetch("/api/liked");
+        const resp = await fetch(apiUrl("/api/liked"));
         if (resp.ok) {
           const data = await resp.json();
           if (Array.isArray(data.liked)) {
@@ -4825,7 +4835,7 @@
       renderCatalogViews();
       showToast(t.liked ? `Saved ${t.title} to Liked Songs` : `Removed ${t.title} from Liked Songs`);
 
-      fetch("/api/liked", {
+      fetch(apiUrl("/api/liked"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ trackId: t.id, action: t.liked ? "add" : "remove" })
@@ -4834,7 +4844,7 @@
 
     async function loadTrendingTracks() {
       try {
-        const resp = await fetch("/api/trending?category=all");
+        const resp = await fetch(apiUrl("/api/trending?category=all"));
         if (resp.ok) {
           const data = await resp.json();
           if (Array.isArray(data.results) && data.results.length > 0) {
@@ -4874,7 +4884,7 @@
       const found = [];
       // 1. Try serverless backend
       try {
-        const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}&originalOnly=${origOnly}`);
+        const resp = await fetch(apiUrl(`/api/search?q=${encodeURIComponent(query)}&originalOnly=${origOnly}`));
         if (resp.ok) {
           const data = await resp.json();
           if (data && Array.isArray(data.results) && data.results.length > 0) {
@@ -5494,6 +5504,66 @@
       sheetEl.style.transform = `translateY(${sheetH}px)`;
       lucide.createIcons();
     });
+
+    // Android App & Android Auto Native Bridge
+    Object.defineProperty(window.AuraState, "isPlaying", {
+      get: () => !!isPlaying,
+      configurable: true
+    });
+    window.AuraState.player = {
+      getCurrentTime: () => {
+        if (currentPlaybackEngine === "youtube" && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+          try { return ytPlayer.getCurrentTime() || currentSeconds || 0; } catch (e) {}
+        }
+        if (currentPlaybackEngine === "audio" && audioPlayer && !isNaN(audioPlayer.currentTime)) {
+          return audioPlayer.currentTime || 0;
+        }
+        return currentSeconds || 0;
+      },
+      getDuration: () => {
+        if (currentPlaybackEngine === "youtube" && ytPlayer && typeof ytPlayer.getDuration === "function") {
+          try {
+            const d = ytPlayer.getDuration();
+            if (d > 0) return d;
+          } catch (e) {}
+        }
+        if (currentPlaybackEngine === "audio" && audioPlayer && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
+          return audioPlayer.duration;
+        }
+        const t = tracks[currentTrackIndex];
+        return (t && t.durationSec) ? t.durationSec : 0;
+      },
+      seekTo: (sec) => {
+        if (typeof seekToSeconds === "function") seekToSeconds(Number(sec) || 0);
+      }
+    };
+    window.AuraPlayer = {
+      toggle: () => { if (typeof togglePlayPause === "function") togglePlayPause(); },
+      next: () => { if (typeof nextTrack === "function") nextTrack(); },
+      prev: () => { if (typeof prevTrack === "function") prevTrack(); },
+      getTitle: () => (tracks[currentTrackIndex] && tracks[currentTrackIndex].title) || "VMusic",
+      getArtist: () => (tracks[currentTrackIndex] && tracks[currentTrackIndex].artist) || "",
+      isPlaying: () => !!isPlaying,
+      search: (q) => {
+        if (typeof switchView === "function") switchView("search");
+        if (typeof handleSearch === "function") handleSearch(q || "");
+      },
+      playCategory: (cat) => {
+        if (typeof switchView === "function") switchView("trending");
+        if (cat && typeof handleSearch === "function") handleSearch(cat);
+      }
+    };
+    window.AuraSearch = {
+      quick: async (q, autoPlay) => {
+        if (!q) return;
+        if (typeof switchView === "function") switchView("search");
+        if (typeof handleSearch === "function") await handleSearch(q);
+        if (autoPlay && typeof playTrack === "function") {
+          const idx = tracks.findIndex(t => (t.title || "").toLowerCase().includes(q.toLowerCase()));
+          if (idx >= 0) playTrack(idx);
+        }
+      }
+    };
   
   </script>
 </body>

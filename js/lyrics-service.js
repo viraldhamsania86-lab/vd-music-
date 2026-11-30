@@ -685,8 +685,13 @@
     // 4. Remote LRCLIB failed -> fallback to /api/lyrics from our backend server
     if (cleanTitle) {
       try {
-        const baseUrl = (typeof window !== 'undefined' && window.location && window.location.origin)
-          ? ''
+        const isBrowser = typeof window !== 'undefined' && window.location;
+        const isLocalApp = isBrowser && (
+          window.location.hostname === 'appassets.androidplatform.net' ||
+          window.location.protocol === 'file:'
+        );
+        const baseUrl = isBrowser
+          ? (window.VMUSIC_API_BASE || (isLocalApp ? 'https://vmusicbyvd.vercel.app' : ''))
           : (process.env.SERVER_URL || 'http://localhost:3000');
 
         const serverUrl = `${baseUrl}/api/lyrics?title=${encodeURIComponent(cleanTitle)}&artist=${encodeURIComponent(cleanArtist)}`;
