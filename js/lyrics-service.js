@@ -686,9 +686,13 @@
     if (cleanTitle) {
       try {
         const isBrowser = typeof window !== 'undefined' && window.location;
+        const _host = (isBrowser && window.location.hostname) ? window.location.hostname : '';
+        const _proto = (isBrowser && window.location.protocol) ? window.location.protocol : '';
         const isLocalApp = isBrowser && (
-          window.location.hostname === 'appassets.androidplatform.net' ||
-          window.location.protocol === 'file:'
+          _host === 'appassets.androidplatform.net' ||
+          _proto === 'file:' ||
+          _host.endsWith('.web.app') ||
+          _host.endsWith('.firebaseapp.com')
         );
         const baseUrl = isBrowser
           ? (window.VMUSIC_API_BASE || (isLocalApp ? 'https://vmusicbyvd.vercel.app' : ''))

@@ -27,6 +27,7 @@ demoni.html
 design.html
 index.vmusic.backup.html
 *.exe
+!vmusicbyvd.exe
 *.apk
 !vmusicbyvd.apk
 vmusic.apk
