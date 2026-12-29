@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
         name: "Windows Desktop (.exe)",
         filename: "vmusicbyvd.exe",
         url: "/vmusicbyvd.exe",
-        size: 94233594,
+        size: 94233591,
         os: "Windows 10 / 11 (64-bit)",
         features: ["Native media keys", "Smoked glass UI", "Taskbar mini-controls", "Hardware accelerated rendering"],
         description: "Standalone high-fidelity player for Windows."
